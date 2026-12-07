@@ -46,6 +46,21 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission fix 1b (A+B): threat-level coverage and floor-table comparison] — 2026-12-08 — post-submission/floor-table-comparison
+
+**Session goal:** (A) record which threat levels and floor-table cells S1, S2 and S3 actually reach; (B) evaluate the same policies under four floor tables (`report`, `mosca`, `mosca_y0`, `mosca_z_plus5`); evaluation only, report/deck/paper frozen.
+**What got done:**
+- Step 0/1: `main` = `203b785`, `post-submission/mosca-floor-table` = `348ced4`, tree clean, 26 checkpoint hashes matched `docs/checkpoints_sha256.txt`; created `post-submission/floor-table-comparison` from the latter.
+- Step 3: variant tables generated with `derive_floor_table` (default `mosca_parameters.yaml`, one input changed): `configs/floor_tables/variants/mosca_y0.yaml`, `mosca_z_plus5.yaml`; both load with `load_floor_table`.
+- Step 4: `experiments/post_submission_floor_table_comparison.py` (imports `replay_provider_factory`, `lstm_provider_factory`, `run_scenario`, `GreedyDQNPolicy`; recording wrapper changes no decision; reproduction gate runs first and its evaluations are reused). Committed `97a81f8`.
+- Commands: `python -m experiments.post_submission_threshold_grid --step1-only` (S1/S3 MATCH), `python -m experiments.post_submission_floor_table_comparison --gate-only` (all MATCH, 19.3 s, estimated full run ~105 s), `python -m experiments.post_submission_floor_table_comparison` (98.3 s, exit 0), explicit-path `git add` / `git commit` (no push). Note and logs generated from the results JSON.
+**Results:** S1/S3 are 100.0 % CALM (threat score max 0.152); S2 is 18.7 % ELEVATED / 81.3 % HIGH. `mosca` = `report` on S1/S3; `mosca_y0` / `mosca_z_plus5` change the S1/S3 DQN by x1.095 / x1.069 (rules within 0.3 %) and the S2 DQN by x1.764 / x1.722; on S2 `mosca` gives DQN x0.966, Always-PQC x0.581. `floor_violations` = 0 and `policy_floor` == table cell in all 76 evaluations. Full numbers in `docs/post_submission_floor_table_comparison.md`.
+**What's working:** gate reproduces the published S1/S3 numbers to 2 decimals; the table in use is confirmed per decision.
+**What's broken / incomplete:** DQN numbers under non-`report` tables use checkpoints trained under `report`; S2 uses the out-of-distribution placeholder LSTM input; the reason the DQN gets costlier under looser tables was not investigated.
+**Blockers:** none. Nothing pushed.
+**Next session will:** the author decides on option C (retrain under another table; not shown worthwhile except possibly S2) and option D (make S1/S3 reach other threat levels; needed, S1/S3 are 100 % CALM).
+**Hard Rules check:** no training; no checkpoint written (hashes re-checked); no `phase4b_*`, `remeasure_baselines`, `s5_attacked_floor_check` or `dashboard/render_*` script run; only the allowed files created or changed; `checkpoints/`, `*.pt`, `data/raw/`, `*.csv`, `scratchpad/`, `.claude/` not staged; `PROJECT_BRIEF.md` and `capstone_docs` frozen files untouched.
+
 ### [SOLO — post-submission fix 1a: Mosca-derived floor table] — 2026-12-08 — post-submission/mosca-floor-table
 
 **Session goal:** derive an alternative floor table from Mosca's inequality (x + y > z) with every input sourced or labelled as judgment, and compare it with the submitted table; no simulation (report, deck and paper frozen).
