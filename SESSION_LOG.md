@@ -46,6 +46,25 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission: test suite, submission tag, fast-forward main] — 2026-12-07 — post-submission/threshold-grid → main
+
+**Session goal:** run the full test suite on the post-submission branch tip, record the result, tag the code state the submitted report describes, and fast-forward `main` to the tested commit. No code changes (report, deck and paper frozen).
+**What got done:**
+- Step 0: on `post-submission/threshold-grid` (`e5ad8ba`), tree clean, `main` = `39a1b25`, fast-forward possible; `git diff --name-only main post-submission/threshold-grid` listed exactly the 15 expected docs/experiments paths (no `env/`, `agents/`, `forecaster/`, `attack/`, `dashboard/`, `configs/`, `metrics/`, `api/`, `tests/`, harness or train file).
+- Step 1: standard-library helper (`C:\Placements\capstone_docs\claude_code_prompts\T3_work\check_hashes.py`) compared `checkpoints/` and `scratchpad/` against `C:\Placements\smartkeynet_backup_2026-12-07\SHA256_MANIFEST.txt`: 42/42 match, none missing, none extra.
+- Step 2: `git tag -a report-submission-2026-12 39a1b2589799c1709743c61d6f033c08f761f9e7 -m "..."` (local only).
+- Step 3: `python -m pytest -rs -q` on `e5ad8ba`.
+- Step 4: this commit (README, PROGRESS, SESSION_LOG only). Step 5: `git switch main`, `git merge --ff-only post-submission/threshold-grid`.
+- Commands: `git status`, `git rev-parse`, `git merge-base --is-ancestor`, `git diff --name-only`, `git tag -a`, `git show --no-patch`, `python -m pytest -rs -q`, `git diff --stat 23e82e2 e5ad8ba -- tests/`, explicit-path `git add`, `git commit`, `git switch`, `git merge --ff-only`.
+**Results:** pytest summary line verbatim: `879 passed, 1 xfailed in 78.63s (0:01:18)`; duration 78.63 s. No skip reasons printed (nothing skipped): checkpoints, `data/raw/rt_iot2022/RT_IOT2022.csv` and `tshark` all present. `git status` clean after the run (tests modified no tracked file). `git diff --stat 23e82e2 e5ad8ba -- tests/` shows one added file, `tests/test_reuse_first.py` (+109 lines, 7 tests, which pass in isolation: `7 passed`); 872 + 7 = 879, so the count change is fully explained; the xfail is unchanged.
+**What's working:** full suite green on the tested commit; checkpoints and scratchpad unchanged.
+**What's broken / incomplete:** nothing. The new-tests explanation rests on the one added test file and its 7 collected tests; per-test comparison with the 2026-09-27 run was not possible.
+**Blockers:** none. No code changed, nothing pushed (branches and the new tag are local only), no branch or tag deleted.
+**Next session will:** the author decides whether and when to push `main` and the tag.
+**Hard Rules check:** only `git merge --ff-only` touched `main`; no training or experiment run (only `pytest` and a hash helper); no `.py`, config, test or data file edited; `checkpoints/`, `*.pt`, `data/raw/`, `*.csv`, `scratchpad/` and `.claude/` not staged; frozen `capstone_docs` files untouched (only the new `T3_work\` helper).
+
+---
+
 ### [SOLO — post-submission threshold-grid extension to t = 1.0 + reuse-aware threshold] — 2026-12-07 — post-submission/threshold-grid
 
 **Session goal:** post-submission evaluation (report, deck and paper frozen): the report tunes the static threshold over t in {0.1..0.9} and picks the grid edge, 0.9; measure t = 0.95, 0.99, 1.0 and a threshold rule that also reuses keys, so the honest margin is known before a viva. No existing number may change.

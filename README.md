@@ -102,6 +102,18 @@ This is the real command (`pytest.ini` pins `testpaths = tests`,
 That count was measured on 2026-09-27, before `tests/test_reuse_first.py`
 was added (commit `7712c71`), and has **not been re-run** since.
 
+Re-run on 2026-12-07 (`python -m pytest -rs -q`, commit `e5ad8ba`, branch
+`post-submission/threshold-grid`):
+
+```
+879 passed, 1 xfailed in 78.63s (0:01:18)
+```
+
+No test was skipped (`-rs` printed no skip reasons): the checkpoints (26 files),
+`data/raw/rt_iot2022/RT_IOT2022.csv` and `tshark` (Wireshark) were all present on
+that machine. The +7 over the 2026-09-27 count is `tests/test_reuse_first.py`
+(7 tests, added in `7712c71`).
+
 That count was measured on the development machine, where the
 checkpoints, the `data/raw/` CSV, and `tshark` were all present. Tests
 that need any of those carry `requires_*` skip markers (e.g.
