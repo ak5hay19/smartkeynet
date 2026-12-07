@@ -11,6 +11,13 @@ editing code.
 - `report_table.yaml` — the table used in the submitted Phase-3 report and the UPCON 2026
   paper. It is **generated** from `env/masking.py` and `tests/test_floor_table_config.py`
   checks that it equals the Python dict (cells and per-cell basis).
+- `mosca_parameters.yaml` / `mosca_table.yaml` — post-submission (2026-12-08) alternative
+  table derived from Mosca's inequality (`x + y > z`; hybrid if `x >= H`). The parameters file
+  holds every input (secrecy lifetime per class, migration time, CRQC horizon per posture, H)
+  with a tag (`source`, `source_proxy`, `source_and_judgment`, `judgment`), source and reason;
+  `mosca_table.yaml` is **generated** from it and is not used by any existing config. Regenerate
+  with `python -m experiments.derive_mosca_floor_table --overwrite`; print the one-at-a-time
+  sensitivity table with `--sensitivity`. Write-up: `docs/post_submission_mosca_floor_table.md`.
 
 ## Using a table
 

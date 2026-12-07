@@ -46,6 +46,20 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission fix 1a: Mosca-derived floor table] — 2026-12-08 — post-submission/mosca-floor-table
+
+**Session goal:** derive an alternative floor table from Mosca's inequality (x + y > z) with every input sourced or labelled as judgment, and compare it with the submitted table; no simulation (report, deck and paper frozen).
+**What got done:**
+- Step 0/1: `main` = `203b785`, `post-submission/floor-table-config` = `0969b12`, tree clean; created `post-submission/mosca-floor-table` from the latter.
+- New: `configs/floor_tables/mosca_parameters.yaml` (inputs, tags, sources, reasons, copied from the task table), `experiments/derive_mosca_floor_table.py` (`derive_floor_table`, CLI with `--overwrite` / `--sensitivity`), `configs/floor_tables/mosca_table.yaml` (generated), `tests/test_mosca_floor_table.py` (15 tests), `docs/post_submission_mosca_floor_table.md`. Docs: `configs/floor_tables/README.md`, `README.md` (one sentence), PROGRESS, this entry.
+- Commands: `git status` / `git switch -c`, `python -m experiments.derive_mosca_floor_table` (once to generate, once with `--sensitivity`), `python -m pytest -q` on the three targeted files, `python -m pytest -rs -q`, explicit-path `git add` / `git commit` (no push).
+**Results:** derived table S0 C C P | S1 C P P | S2 P P P | S3 H H H; 1 cell differs from the submitted table, (S2, HIGH) HYBRID -> PQC. Boundary cell: (S1, CALM), x + y = 15 = z -> CLASSICAL. Targeted tests: 60 passed. Full suite: 917 passed, 1 xfailed (902 + 15 new; 0 failed, 0 errors).
+**What's working:** the derived table loads with `load_floor_table` and passes `validate_floor_table`; the hand-checked default cells match; 200 random parameter sets always give a monotone table.
+**What's broken / incomplete:** the table is not evaluated in the simulator (fix 1b). Retention periods are proxies, the posture -> z mapping and H are judgments, and the dashboards still read the built-in table.
+**Blockers:** none.
+**Next session will:** fix 1b, run the Mosca table against the submitted table in the simulator.
+**Hard Rules check:** no simulation, training or evaluation was run; no URL was fetched; only the files allowed by the task were touched.
+
 ### [SOLO — post-submission fix 1c: floor table as YAML input] — 2026-12-08 — post-submission/floor-table-config
 
 **Session goal:** make the floor table (class x posture -> minimum tier, plus per-cell basis) an optional, validated YAML input (`floor_table_path`) so later tasks can test other tables without editing code; with no table configured, behaviour must be unchanged (report, deck and paper frozen).

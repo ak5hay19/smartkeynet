@@ -1,0 +1,119 @@
+# Inputs for the Mosca-derived floor table (post-submission fix 1a, 2026-12-08).
+# Read by experiments/derive_mosca_floor_table.py, which writes mosca_table.yaml.
+# Not used by any existing config. Every value is tagged:
+#   source              the number is taken from the cited document
+#   source_proxy        the number is taken from the cited document and used as a proxy
+#   source_and_judgment a cited document gives the anchor; the exact choice is ours
+#   judgment            our choice, reason given
+# `cite` is the short label the script puts in each cell's generated reasoning.
+reference_year: 2026
+rule: |
+  Mosca's inequality (report ref. [2]): data is exposed if x + y > z, where
+  x = how long the data must stay secret, y = migration time, z = time until a
+  cryptographically relevant quantum computer (CRQC).
+  tier(c, p) = SERVE_HYBRID     if x_c >= H
+             = SERVE_PQC        elif x_c + y > z_p   (strict >, as in Mosca's inequality)
+             = SERVE_CLASSICAL  otherwise
+  H is the longest secrecy lifetime for which a single post-quantum algorithm alone
+  is trusted; longer-lived data gets the hybrid tier so QKD material still protects
+  it if the post-quantum algorithm is later broken. z_CALM >= z_ELEVATED >= z_HIGH
+  (a higher posture plans against a nearer CRQC), so every class row is
+  non-decreasing in posture (report Eq. 5.1).
+unit: years
+
+x:
+  S0:
+    value: 0
+    tag: judgment
+    cite: "class definition, public telemetry"
+    sources:
+      - title: "SmartKeyNet report, sensitivity-class definition (S0, public telemetry)"
+        section: "class definition"
+        url: null
+    reason: "Report's class definition: public telemetry has no confidentiality value after use."
+  S1:
+    value: 6
+    tag: source_proxy
+    cite: "CGST Act 2017 s.36"
+    sources:
+      - title: "India, Central Goods and Services Tax (CGST) Act 2017"
+        section: "s. 36"
+        url: "https://cbic-gst.gov.in/hindi/pdf/e-version-gst-fliers/eflier-accts-records21062017.pdf"
+    reason: "Accounts and records retained for 72 months from the due date of the annual return. Retention period used as a proxy for how long business records stay sensitive."
+  S2:
+    value: 8
+    tag: source_proxy
+    cite: "Companies Act 2013 s.128(5)"
+    sources:
+      - title: "India, Companies Act 2013"
+        section: "s. 128(5)"
+        url: "https://www.incometaxindia.gov.in/w/section-128-81"
+    reason: "Books of account kept for not less than eight financial years. Retention period used as a proxy for how long regulated financial records stay sensitive."
+    notes:
+      - "Alternative noted, not used: PML (Maintenance of Records) Rules 2005, records kept 5 years after the business relationship ends."
+      - "PML Rules 2005 URL (not used): https://fiuindia.gov.in/pdfs/AML_legislation/PMLA_2005.pdf"
+  S3:
+    value: 50
+    tag: source_and_judgment
+    cite: "MoHFW EHR Standards 2016, remaining lifetime"
+    sources:
+      - title: "MoHFW, Electronic Health Record (EHR) Standards for India 2016"
+        section: "Electronic Medical Records Preservation"
+        url: "https://esanjeevani.mohfw.gov.in/assets/guidelines/ehr_guidlines.pdf"
+    reason: "Records must be preserved during the lifetime of the person. 50 years as 'remaining lifetime' is our judgment."
+    notes:
+      - "The Indian Medical Council Regulations 2002, reg. 1.3.1, require only 3 years for indoor-patient records; that is a retention minimum, not a secrecy lifetime."
+      - "IMC Regulations 2002 URL (not used for the value): https://www.nmc.org.in/rules-regulations/code-of-medical-ethics-regulations-2002/"
+
+y:
+  value: 9
+  tag: source_and_judgment
+  cite: "NCSC 2035 target"
+  sources:
+    - title: "UK NCSC, Timelines for migration to post-quantum cryptography (March 2025)"
+      section: "complete migration by 2035"
+      url: "https://www.ncsc.gov.uk/guidance/pqc-migration-timelines"
+    - title: "NIST IR 8547 (final, 27 Oct 2026)"
+      section: "quantum-vulnerable public-key algorithms deprecated after 2030, disallowed after 2035"
+      url: "https://csrc.nist.gov/pubs/ir/8547/ipd"
+  url_note: "NIST IR 8547 URL is the draft page; the final was published 27 Oct 2026."
+  reason: "y = 2035 - 2026. Including y in a per-request decision is a conservative margin and is our judgment; the sensitivity table must show y = 0 too."
+
+z:
+  CALM:
+    value: 15
+    tag: source_and_judgment
+    cite: "GRI 2025, CALM"
+    sources:
+      - title: "Global Risk Institute / evolutionQ, Quantum Threat Timeline Report 2025 (26 experts)"
+        section: "CRQC 51-70% likely within 15 years"
+        url: "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/"
+    reason: "CALM plans against the first horizon where both interpretations exceed 50%."
+  ELEVATED:
+    value: 10
+    tag: source_and_judgment
+    cite: "GRI 2025, ELEVATED"
+    sources:
+      - title: "Global Risk Institute / evolutionQ, Quantum Threat Timeline Report 2025"
+        section: "28-49% within 10 years"
+        url: "https://globalriskinstitute.org/publication/quantum-threat-timeline-report-2025b/"
+    reason: "ELEVATED plans against the horizon where the optimistic interpretation is close to even odds."
+  HIGH:
+    value: 5
+    tag: source_and_judgment
+    cite: "GRI 2024, HIGH"
+    sources:
+      - title: "Global Risk Institute, Quantum Threat Timeline Report 2024, executive summary"
+        section: "~14% within 5 years (optimistic interpretation)"
+        url: "https://globalriskinstitute.org/mp-files/quantum-threat-timeline-report-2024-executive-summary.pdf"
+    reason: "HIGH plans against this tail risk."
+
+H:
+  value: 20
+  tag: judgment
+  cite: "single-algorithm trust horizon"
+  sources:
+    - title: "ANSSI, Views on the PQC transition (2023 follow-up); BSI recommendation (motivation only)"
+      section: "recommend hybridisation because confidence in standalone post-quantum algorithms is still building"
+      url: "https://cyber.gouv.fr/sites/default/files/document/follow_up_position_paper_on_post_quantum_cryptography.pdf"
+  reason: "No standard gives a number. With the x values above, any H in (8, 50] gives the same table."

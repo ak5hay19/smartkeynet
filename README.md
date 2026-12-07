@@ -395,7 +395,8 @@ specifically is the project's judgment, not a CNSA requirement.
 The table can now be supplied as YAML via the optional `floor_table_path` config
 key (default: none, i.e. the built-in table);
 `configs/floor_tables/report_table.yaml` is a generated copy of the submitted
-table, checked by tests.
+table, checked by tests. A post-submission alternative table derived from Mosca's inequality
+with sourced inputs is described in `docs/post_submission_mosca_floor_table.md`.
 
 ## Scenarios (S1–S6)
 
