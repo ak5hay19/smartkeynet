@@ -1,0 +1,102 @@
+# Mosca-derived floor table, VARIANT 'mosca_y0'. GENERATED (post-submission, 2026-12-08) by
+# experiments/derive_mosca_floor_table.py (derive_floor_table) from
+# configs/floor_tables/mosca_parameters.yaml, with one input changed:
+#   y = 0 (migration time set to zero; every other input at its default)
+# Do not edit by hand. Not used by any existing config. Use with:
+#   floor_table_path: configs/floor_tables/variants/mosca_y0.yaml
+name: mosca_y0
+description: 'Floor table derived from Mosca''s inequality (x + y > z), variant: y = 0 (migration time
+  set to zero; every other input at its default). Post-submission sensitivity variant, not the submitted
+  table.'
+tiers:
+- SERVE_CLASSICAL
+- SERVE_PQC
+- SERVE_HYBRID
+cells:
+  S0:
+    CALM: SERVE_CLASSICAL
+    ELEVATED: SERVE_CLASSICAL
+    HIGH: SERVE_CLASSICAL
+  S1:
+    CALM: SERVE_CLASSICAL
+    ELEVATED: SERVE_CLASSICAL
+    HIGH: SERVE_PQC
+  S2:
+    CALM: SERVE_CLASSICAL
+    ELEVATED: SERVE_CLASSICAL
+    HIGH: SERVE_PQC
+  S3:
+    CALM: SERVE_HYBRID
+    ELEVATED: SERVE_HYBRID
+    HIGH: SERVE_HYBRID
+basis:
+  S0:
+    CALM:
+      kind: citation_with_judgment
+      reasoning: 'x=0 (class definition, public telemetry) + y=0 (NCSC 2035 target) = 0 <= z=15 (GRI 2025,
+        CALM) -> not exposed under Mosca''s strict x + y > z; x=0 < H=20 -> SERVE_CLASSICAL. Input tags:
+        x=judgment, y=source_and_judgment, z=source_and_judgment, H=judgment.'
+    ELEVATED:
+      kind: citation_with_judgment
+      reasoning: 'x=0 (class definition, public telemetry) + y=0 (NCSC 2035 target) = 0 <= z=10 (GRI 2025,
+        ELEVATED) -> not exposed under Mosca''s strict x + y > z; x=0 < H=20 -> SERVE_CLASSICAL. Input
+        tags: x=judgment, y=source_and_judgment, z=source_and_judgment, H=judgment.'
+    HIGH:
+      kind: citation_with_judgment
+      reasoning: 'x=0 (class definition, public telemetry) + y=0 (NCSC 2035 target) = 0 <= z=5 (GRI 2024,
+        HIGH) -> not exposed under Mosca''s strict x + y > z; x=0 < H=20 -> SERVE_CLASSICAL. Input tags:
+        x=judgment, y=source_and_judgment, z=source_and_judgment, H=judgment.'
+  S1:
+    CALM:
+      kind: citation_with_judgment
+      reasoning: 'x=6 (CGST Act 2017 s.36) + y=0 (NCSC 2035 target) = 6 <= z=15 (GRI 2025, CALM) -> not
+        exposed under Mosca''s strict x + y > z; x=6 < H=20 -> SERVE_CLASSICAL. Input tags: x=source_proxy,
+        y=source_and_judgment, z=source_and_judgment, H=judgment.'
+    ELEVATED:
+      kind: citation_with_judgment
+      reasoning: 'x=6 (CGST Act 2017 s.36) + y=0 (NCSC 2035 target) = 6 <= z=10 (GRI 2025, ELEVATED) ->
+        not exposed under Mosca''s strict x + y > z; x=6 < H=20 -> SERVE_CLASSICAL. Input tags: x=source_proxy,
+        y=source_and_judgment, z=source_and_judgment, H=judgment.'
+    HIGH:
+      kind: citation_with_judgment
+      reasoning: 'x=6 (CGST Act 2017 s.36) + y=0 (NCSC 2035 target) = 6 > z=5 (GRI 2024, HIGH) -> at least
+        SERVE_PQC; x=6 < H=20 -> not hybrid. Input tags: x=source_proxy, y=source_and_judgment, z=source_and_judgment,
+        H=judgment.'
+  S2:
+    CALM:
+      kind: citation_with_judgment
+      reasoning: 'x=8 (Companies Act 2013 s.128(5)) + y=0 (NCSC 2035 target) = 8 <= z=15 (GRI 2025, CALM)
+        -> not exposed under Mosca''s strict x + y > z; x=8 < H=20 -> SERVE_CLASSICAL. Input tags: x=source_proxy,
+        y=source_and_judgment, z=source_and_judgment, H=judgment.'
+    ELEVATED:
+      kind: citation_with_judgment
+      reasoning: 'x=8 (Companies Act 2013 s.128(5)) + y=0 (NCSC 2035 target) = 8 <= z=10 (GRI 2025, ELEVATED)
+        -> not exposed under Mosca''s strict x + y > z; x=8 < H=20 -> SERVE_CLASSICAL. Input tags: x=source_proxy,
+        y=source_and_judgment, z=source_and_judgment, H=judgment.'
+    HIGH:
+      kind: citation_with_judgment
+      reasoning: 'x=8 (Companies Act 2013 s.128(5)) + y=0 (NCSC 2035 target) = 8 > z=5 (GRI 2024, HIGH)
+        -> at least SERVE_PQC; x=8 < H=20 -> not hybrid. Input tags: x=source_proxy, y=source_and_judgment,
+        z=source_and_judgment, H=judgment.'
+  S3:
+    CALM:
+      kind: citation_with_judgment
+      reasoning: 'x=50 (MoHFW EHR Standards 2016, remaining lifetime) >= H=20 (single-algorithm trust
+        horizon) -> SERVE_HYBRID: the data outlives the horizon over which a single post-quantum algorithm
+        alone is trusted, so QKD material is kept as a backstop. (For reference, x + y = 50 vs z=15 (GRI
+        2025, CALM).) Input tags: x=source_and_judgment, y=source_and_judgment, z=source_and_judgment,
+        H=judgment.'
+    ELEVATED:
+      kind: citation_with_judgment
+      reasoning: 'x=50 (MoHFW EHR Standards 2016, remaining lifetime) >= H=20 (single-algorithm trust
+        horizon) -> SERVE_HYBRID: the data outlives the horizon over which a single post-quantum algorithm
+        alone is trusted, so QKD material is kept as a backstop. (For reference, x + y = 50 vs z=10 (GRI
+        2025, ELEVATED).) Input tags: x=source_and_judgment, y=source_and_judgment, z=source_and_judgment,
+        H=judgment.'
+    HIGH:
+      kind: citation_with_judgment
+      reasoning: 'x=50 (MoHFW EHR Standards 2016, remaining lifetime) >= H=20 (single-algorithm trust
+        horizon) -> SERVE_HYBRID: the data outlives the horizon over which a single post-quantum algorithm
+        alone is trusted, so QKD material is kept as a backstop. (For reference, x + y = 50 vs z=5 (GRI
+        2024, HIGH).) Input tags: x=source_and_judgment, y=source_and_judgment, z=source_and_judgment,
+        H=judgment.'
