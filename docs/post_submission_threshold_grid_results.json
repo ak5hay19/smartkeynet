@@ -1,0 +1,1371 @@
+{
+  "label": "POST-SUBMISSION (2026-12-07): not part of the submitted report or paper",
+  "provenance": {
+    "command": "python -m experiments.post_submission_threshold_grid",
+    "git_branch": "post-submission/threshold-grid",
+    "git_head_commit": "95a5862a9aa66e3cce4db4b145add839a83aace6",
+    "working_tree_clean": true,
+    "git_status_porcelain": "",
+    "python_version": "3.12.5",
+    "torch_version": "2.8.0+cu128",
+    "numpy_version": "1.26.4",
+    "eval_seeds": [
+      900,
+      901,
+      902,
+      903,
+      904,
+      905,
+      906,
+      907
+    ],
+    "scenario_config_paths": {
+      "S1": "configs/default.yaml (load_full_config() default)",
+      "S3": "configs/scenarios/s3_degradation.yaml"
+    },
+    "sha256": {
+      "checkpoints/lstm_threat_forecaster.pt": "d462a01d88142baa281be3223e4bfe90c794089d79553e1eb215626f3775c938",
+      "data/raw/rt_iot2022/RT_IOT2022.csv": "956956c09c1764584fa08acd0f6876475626bcedcd6a6b1f8c492c2e9a2089ea",
+      "configs/default.yaml": "ae39aefee93f4ab1cf19503f02af9df3b6ca0ef614cad675683507d91a079827",
+      "configs/scenarios/s3_degradation.yaml": "2e7bf28d129bcf1a985a538ecb8a2963ffa8efbebab9f568383598970fd6ca6f",
+      "experiments/post_submission_threshold_grid.py": "d2fd70dd99014a8bae5bf7a000f2f02e085caf99d168108f20dcf495ee76b57e",
+      "experiments/remeasure_baselines.py": "0e49169361f0336d5245ebcbb8f9c8bb44f9cb26a3379ca433b47119b8ef3ad0",
+      "agents/baselines.py": "95591516f7718ded732346ee70502909b0087ffe21a007341eedfa78fafef057",
+      "scratchpad/phase4b_gate_w3_results.json": "45abcc58d7a299680f6cd4915427db7a25bd57594e79b26002e7ae51431921ad"
+    },
+    "start_time_utc": "2026-12-07T17:53:48.335691+00:00",
+    "end_time_utc": "2026-12-07T17:54:20.289991+00:00",
+    "duration_seconds": 32.118754386901855
+  },
+  "published_masked_dqn_total_reward": {
+    "S1": -11524.57,
+    "S3": -10784.76
+  },
+  "reuse_first_reference_from_baselines_remeasured_md": -5062.76,
+  "ratio_definition": "policy total_reward_mean / published masked-DQN pooled total_reward (both negative; >1 means costlier than the DQN)",
+  "step1": {
+    "S1": {
+      "measured_total_reward_mean": -64648.447499999944,
+      "published_total_reward": -64648.45,
+      "logged_total_reward_full_precision": -64648.447499999944,
+      "abs_diff_vs_logged": 0.0,
+      "match": true
+    },
+    "S3": {
+      "measured_total_reward_mean": -38566.87000000001,
+      "published_total_reward": -38566.87,
+      "logged_total_reward_full_precision": -38566.87000000001,
+      "abs_diff_vs_logged": 0.0,
+      "match": true
+    },
+    "all_match": true
+  },
+  "scenarios": {
+    "S1": {
+      "static_threshold_extended": {
+        "0.95": {
+          "total_reward_mean": -64488.24124999994,
+          "total_reward_std": 178.89901903286864,
+          "total_reward_per_seed": {
+            "900": -64782.10000000005,
+            "901": -64481.670000000006,
+            "902": -64517.17000000002,
+            "903": -64580.36999999973,
+            "904": -64587.269999999764,
+            "905": -64221.84000000005,
+            "906": -64526.66999999988,
+            "907": -64208.84000000003
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.08,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 250.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 0.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 198.0,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 1.125,
+            "SERVE_HYBRID": 248.875,
+            "REUSE": 0.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 5.595717779491984
+        },
+        "0.99": {
+          "total_reward_mean": -64488.24124999994,
+          "total_reward_std": 178.89901903286864,
+          "total_reward_per_seed": {
+            "900": -64782.10000000005,
+            "901": -64481.670000000006,
+            "902": -64517.17000000002,
+            "903": -64580.36999999973,
+            "904": -64587.269999999764,
+            "905": -64221.84000000005,
+            "906": -64526.66999999988,
+            "907": -64208.84000000003
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.08,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 250.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 0.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 198.0,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 1.125,
+            "SERVE_HYBRID": 248.875,
+            "REUSE": 0.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 5.595717779491984
+        },
+        "1.0": {
+          "total_reward_mean": -16939.026249999974,
+          "total_reward_std": 1551.6997869911602,
+          "total_reward_per_seed": {
+            "900": -16335.729999999976,
+            "901": -19367.58999999999,
+            "902": -16327.129999999992,
+            "903": -18697.299999999945,
+            "904": -16653.559999999936,
+            "905": -14493.819999999994,
+            "906": -18130.93999999996,
+            "907": -15506.139999999989
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.08,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 250.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 0.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 49.5,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 186.625,
+            "SERVE_HYBRID": 63.375,
+            "REUSE": 0.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 1.4698185051589754
+        }
+      },
+      "static_threshold_t0.9_from_step1_gate": {
+        "total_reward_mean": -64648.447499999944,
+        "cost_ratio_vs_published_masked_dqn": 5.609619057370465
+      },
+      "always_pqc": {
+        "total_reward_mean": -16939.026249999974,
+        "total_reward_std": 1551.6997869911602,
+        "total_reward_per_seed": {
+          "900": -16335.729999999976,
+          "901": -19367.58999999999,
+          "902": -16327.129999999992,
+          "903": -18697.299999999945,
+          "904": -16653.559999999936,
+          "905": -14493.819999999994,
+          "906": -18130.93999999996,
+          "907": -15506.139999999989
+        },
+        "below_floor_rate_mean": 0.0,
+        "below_floor_rate_std": 0.0,
+        "floor_violations_total": 0,
+        "regret_events_mean": 0.0,
+        "regret_events_std": 0.0,
+        "pool_exhaustion_events_mean": 0.0,
+        "forced_rekey_ratio_mean": 0.08,
+        "forced_rekey_ratio_std": 0.0,
+        "fresh_key_issuances_per_episode_mean": 250.0,
+        "fresh_key_issuances_per_episode_std": 0.0,
+        "reuse_decisions_per_episode_mean": 0.0,
+        "deferred_critical_steps_mean": 0.0,
+        "deferred_critical_steps_std": 0.0,
+        "discretionary_hybrid_serves_mean": 49.5,
+        "p99_latency_mean": 1.5,
+        "action_counts_per_episode_mean": {
+          "SERVE_CLASSICAL": 0.0,
+          "SERVE_PQC": 186.625,
+          "SERVE_HYBRID": 63.375,
+          "REUSE": 0.0,
+          "REKEY_NOW": 0.0
+        },
+        "n_eval_seeds": 8,
+        "cost_ratio_vs_published_masked_dqn": 1.4698185051589754
+      },
+      "equivalence_check_t1_vs_always_pqc": {
+        "per_seed_rewards_identical": true,
+        "action_counts_identical": true,
+        "static_t1_mean": -16939.026249999974,
+        "always_pqc_mean": -16939.026249999974,
+        "always_pqc_mean_equals_reference_to_2dp": true,
+        "reference_always_pqc_from_baselines_remeasured_md": -16939.03
+      },
+      "reuse_then_threshold": {
+        "0.1": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45185045949653646
+        },
+        "0.2": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45185045949653646
+        },
+        "0.3": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45185045949653646
+        },
+        "0.4": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45185045949653646
+        },
+        "0.5": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45185045949653646
+        },
+        "0.6": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45185045949653646
+        },
+        "0.7": {
+          "total_reward_mean": -5207.65185,
+          "total_reward_std": 1.095471796762386,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5206.873200000001
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.9940476190476191,
+          "forced_rekey_ratio_std": 0.01574851970871782,
+          "fresh_key_issuances_per_episode_mean": 20.125,
+          "fresh_key_issuances_per_episode_std": 0.33071891388307384,
+          "reuse_decisions_per_episode_mean": 229.875,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.5,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.125,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 229.875,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4518738529940814
+        },
+        "0.8": {
+          "total_reward_mean": -5208.202525,
+          "total_reward_std": 0.7524384289596713,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5208.200599999993,
+            "906": -5208.720600000005,
+            "907": -5206.873200000001
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.9821428571428571,
+          "forced_rekey_ratio_std": 0.023053472298853697,
+          "fresh_key_issuances_per_episode_mean": 20.375,
+          "fresh_key_issuances_per_episode_std": 0.4841229182759271,
+          "reuse_decisions_per_episode_mean": 229.625,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.375,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.375,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 229.625,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45192163568792587
+        },
+        "0.9": {
+          "total_reward_mean": -5208.457025,
+          "total_reward_std": 0.5856013271639049,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5208.200599999993,
+            "906": -5208.720600000005,
+            "907": -5208.909200000003
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.9767316017316017,
+          "forced_rekey_ratio_std": 0.03253510284752689,
+          "fresh_key_issuances_per_episode_mean": 20.5,
+          "fresh_key_issuances_per_episode_std": 0.7071067811865466,
+          "reuse_decisions_per_episode_mean": 229.5,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.375,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.5,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 229.5,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.45194371894135743
+        },
+        "1.0": {
+          "total_reward_mean": -5052.108925,
+          "total_reward_std": 171.35251669934402,
+          "total_reward_per_seed": {
+            "900": -5247.937999999996,
+            "901": -5241.7228000000005,
+            "902": -4991.9546000000055,
+            "903": -5244.005999999997,
+            "904": -4986.997000000002,
+            "905": -4993.267600000002,
+            "906": -4988.026200000002,
+            "907": -4722.959199999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.5787658763664956,
+          "forced_rekey_ratio_std": 0.0252551499865594,
+          "fresh_key_issuances_per_episode_mean": 34.625,
+          "fresh_key_issuances_per_episode_std": 1.5761900266148081,
+          "reuse_decisions_per_episode_mean": 215.375,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 14.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 15.375,
+            "SERVE_HYBRID": 19.25,
+            "REUSE": 215.375,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4383772171109205
+        }
+      },
+      "reuse_then_threshold_best_t": 1.0,
+      "reuse_then_threshold_best": {
+        "total_reward_mean": -5052.108925,
+        "total_reward_std": 171.35251669934402,
+        "total_reward_per_seed": {
+          "900": -5247.937999999996,
+          "901": -5241.7228000000005,
+          "902": -4991.9546000000055,
+          "903": -5244.005999999997,
+          "904": -4986.997000000002,
+          "905": -4993.267600000002,
+          "906": -4988.026200000002,
+          "907": -4722.959199999998
+        },
+        "below_floor_rate_mean": 0.0,
+        "below_floor_rate_std": 0.0,
+        "floor_violations_total": 0,
+        "regret_events_mean": 0.0,
+        "regret_events_std": 0.0,
+        "pool_exhaustion_events_mean": 0.0,
+        "forced_rekey_ratio_mean": 0.5787658763664956,
+        "forced_rekey_ratio_std": 0.0252551499865594,
+        "fresh_key_issuances_per_episode_mean": 34.625,
+        "fresh_key_issuances_per_episode_std": 1.5761900266148081,
+        "reuse_decisions_per_episode_mean": 215.375,
+        "deferred_critical_steps_mean": 0.0,
+        "deferred_critical_steps_std": 0.0,
+        "discretionary_hybrid_serves_mean": 14.625,
+        "p99_latency_mean": 1.5,
+        "action_counts_per_episode_mean": {
+          "SERVE_CLASSICAL": 0.0,
+          "SERVE_PQC": 15.375,
+          "SERVE_HYBRID": 19.25,
+          "REUSE": 215.375,
+          "REKEY_NOW": 0.0
+        },
+        "n_eval_seeds": 8,
+        "cost_ratio_vs_published_masked_dqn": 0.4383772171109205
+      },
+      "extended_grid_plain_threshold": {
+        "0.1": {
+          "total_reward_mean": -64776.612499999945,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.62074007967325
+        },
+        "0.2": {
+          "total_reward_mean": -64776.612499999945,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.62074007967325
+        },
+        "0.3": {
+          "total_reward_mean": -64776.612499999945,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.62074007967325
+        },
+        "0.4": {
+          "total_reward_mean": -64776.612499999945,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.62074007967325
+        },
+        "0.5": {
+          "total_reward_mean": -64776.612499999945,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.62074007967325
+        },
+        "0.6": {
+          "total_reward_mean": -64776.612499999945,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.62074007967325
+        },
+        "0.7": {
+          "total_reward_mean": -64744.571249999935,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.617959824097553
+        },
+        "0.8": {
+          "total_reward_mean": -64680.48874999994,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.612399312946161
+        },
+        "0.9": {
+          "total_reward_mean": -64648.447499999944,
+          "source": "Step 1 gate, measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 5.609619057370465
+        },
+        "0.95": {
+          "total_reward_mean": -64488.24124999994,
+          "source": "measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 5.595717779491984
+        },
+        "0.99": {
+          "total_reward_mean": -64488.24124999994,
+          "source": "measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 5.595717779491984
+        },
+        "1.0": {
+          "total_reward_mean": -16939.026249999974,
+          "source": "measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 1.4698185051589754
+        }
+      },
+      "extended_grid_plain_threshold_best_t": 1.0,
+      "extended_grid_plain_threshold_best_total_reward_mean": -16939.026249999974
+    },
+    "S3": {
+      "static_threshold_extended": {
+        "0.95": {
+          "total_reward_mean": -37829.92125000002,
+          "total_reward_std": 1664.96616225706,
+          "total_reward_per_seed": {
+            "900": -36585.80000000003,
+            "901": -39361.33000000003,
+            "902": -38115.179999999986,
+            "903": -38434.709999999985,
+            "904": -35365.650000000016,
+            "905": -36281.869999999995,
+            "906": -37612.02000000002,
+            "907": -40882.8100000001
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.08,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 250.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 0.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 114.25,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 105.125,
+            "SERVE_HYBRID": 144.875,
+            "REUSE": 0.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 3.507720269157591
+        },
+        "0.99": {
+          "total_reward_mean": -37285.220000000016,
+          "total_reward_std": 1749.2288167361235,
+          "total_reward_per_seed": {
+            "900": -35816.81000000003,
+            "901": -39105.00000000003,
+            "902": -37346.18999999999,
+            "903": -37665.71999999999,
+            "904": -34852.99000000002,
+            "905": -36025.53999999999,
+            "906": -36843.03000000003,
+            "907": -40626.48000000008
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.08,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 250.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 0.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 112.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 107.25,
+            "SERVE_HYBRID": 142.75,
+            "REUSE": 0.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 3.457213697847705
+        },
+        "1.0": {
+          "total_reward_mean": -16939.026249999974,
+          "total_reward_std": 1551.6997869911602,
+          "total_reward_per_seed": {
+            "900": -16335.729999999976,
+            "901": -19367.58999999999,
+            "902": -16327.129999999992,
+            "903": -18697.299999999945,
+            "904": -16653.559999999936,
+            "905": -14493.819999999994,
+            "906": -18130.93999999996,
+            "907": -15506.139999999989
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.08,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 250.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 0.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 49.5,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 186.625,
+            "SERVE_HYBRID": 63.375,
+            "REUSE": 0.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 1.5706447106843335
+        }
+      },
+      "static_threshold_t0.9_from_step1_gate": {
+        "total_reward_mean": -38566.87000000001,
+        "cost_ratio_vs_published_masked_dqn": 3.576052689165082
+      },
+      "always_pqc": {
+        "total_reward_mean": -16939.026249999974,
+        "total_reward_std": 1551.6997869911602,
+        "total_reward_per_seed": {
+          "900": -16335.729999999976,
+          "901": -19367.58999999999,
+          "902": -16327.129999999992,
+          "903": -18697.299999999945,
+          "904": -16653.559999999936,
+          "905": -14493.819999999994,
+          "906": -18130.93999999996,
+          "907": -15506.139999999989
+        },
+        "below_floor_rate_mean": 0.0,
+        "below_floor_rate_std": 0.0,
+        "floor_violations_total": 0,
+        "regret_events_mean": 0.0,
+        "regret_events_std": 0.0,
+        "pool_exhaustion_events_mean": 0.0,
+        "forced_rekey_ratio_mean": 0.08,
+        "forced_rekey_ratio_std": 0.0,
+        "fresh_key_issuances_per_episode_mean": 250.0,
+        "fresh_key_issuances_per_episode_std": 0.0,
+        "reuse_decisions_per_episode_mean": 0.0,
+        "deferred_critical_steps_mean": 0.0,
+        "deferred_critical_steps_std": 0.0,
+        "discretionary_hybrid_serves_mean": 49.5,
+        "p99_latency_mean": 1.5,
+        "action_counts_per_episode_mean": {
+          "SERVE_CLASSICAL": 0.0,
+          "SERVE_PQC": 186.625,
+          "SERVE_HYBRID": 63.375,
+          "REUSE": 0.0,
+          "REKEY_NOW": 0.0
+        },
+        "n_eval_seeds": 8,
+        "cost_ratio_vs_published_masked_dqn": 1.5706447106843335
+      },
+      "equivalence_check_t1_vs_always_pqc": {
+        "per_seed_rewards_identical": true,
+        "action_counts_identical": true,
+        "static_t1_mean": -16939.026249999974,
+        "always_pqc_mean": -16939.026249999974,
+        "always_pqc_mean_equals_reference_to_2dp": true,
+        "reference_always_pqc_from_baselines_remeasured_md": -16939.03
+      },
+      "reuse_then_threshold": {
+        "0.1": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.2": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.3": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.4": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.5": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.6": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.7": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.8": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "0.9": {
+          "total_reward_mean": -5207.382249999999,
+          "total_reward_std": 1.459005023124564,
+          "total_reward_per_seed": {
+            "900": -5209.262000000003,
+            "901": -5209.003399999995,
+            "902": -5207.484600000001,
+            "903": -5208.321000000001,
+            "904": -5207.754799999999,
+            "905": -5205.939799999992,
+            "906": -5206.576000000005,
+            "907": -5204.716399999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 1.0,
+          "forced_rekey_ratio_std": 0.0,
+          "fresh_key_issuances_per_episode_mean": 20.0,
+          "fresh_key_issuances_per_episode_std": 0.0,
+          "reuse_decisions_per_episode_mean": 230.0,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 15.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 0.0,
+            "SERVE_HYBRID": 20.0,
+            "REUSE": 230.0,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4828463730300905
+        },
+        "1.0": {
+          "total_reward_mean": -5052.108925,
+          "total_reward_std": 171.35251669934402,
+          "total_reward_per_seed": {
+            "900": -5247.937999999996,
+            "901": -5241.7228000000005,
+            "902": -4991.9546000000055,
+            "903": -5244.005999999997,
+            "904": -4986.997000000002,
+            "905": -4993.267600000002,
+            "906": -4988.026200000002,
+            "907": -4722.959199999998
+          },
+          "below_floor_rate_mean": 0.0,
+          "below_floor_rate_std": 0.0,
+          "floor_violations_total": 0,
+          "regret_events_mean": 0.0,
+          "regret_events_std": 0.0,
+          "pool_exhaustion_events_mean": 0.0,
+          "forced_rekey_ratio_mean": 0.5787658763664956,
+          "forced_rekey_ratio_std": 0.0252551499865594,
+          "fresh_key_issuances_per_episode_mean": 34.625,
+          "fresh_key_issuances_per_episode_std": 1.5761900266148081,
+          "reuse_decisions_per_episode_mean": 215.375,
+          "deferred_critical_steps_mean": 0.0,
+          "deferred_critical_steps_std": 0.0,
+          "discretionary_hybrid_serves_mean": 14.625,
+          "p99_latency_mean": 1.5,
+          "action_counts_per_episode_mean": {
+            "SERVE_CLASSICAL": 0.0,
+            "SERVE_PQC": 15.375,
+            "SERVE_HYBRID": 19.25,
+            "REUSE": 215.375,
+            "REKEY_NOW": 0.0
+          },
+          "n_eval_seeds": 8,
+          "cost_ratio_vs_published_masked_dqn": 0.4684488968692859
+        }
+      },
+      "reuse_then_threshold_best_t": 1.0,
+      "reuse_then_threshold_best": {
+        "total_reward_mean": -5052.108925,
+        "total_reward_std": 171.35251669934402,
+        "total_reward_per_seed": {
+          "900": -5247.937999999996,
+          "901": -5241.7228000000005,
+          "902": -4991.9546000000055,
+          "903": -5244.005999999997,
+          "904": -4986.997000000002,
+          "905": -4993.267600000002,
+          "906": -4988.026200000002,
+          "907": -4722.959199999998
+        },
+        "below_floor_rate_mean": 0.0,
+        "below_floor_rate_std": 0.0,
+        "floor_violations_total": 0,
+        "regret_events_mean": 0.0,
+        "regret_events_std": 0.0,
+        "pool_exhaustion_events_mean": 0.0,
+        "forced_rekey_ratio_mean": 0.5787658763664956,
+        "forced_rekey_ratio_std": 0.0252551499865594,
+        "fresh_key_issuances_per_episode_mean": 34.625,
+        "fresh_key_issuances_per_episode_std": 1.5761900266148081,
+        "reuse_decisions_per_episode_mean": 215.375,
+        "deferred_critical_steps_mean": 0.0,
+        "deferred_critical_steps_std": 0.0,
+        "discretionary_hybrid_serves_mean": 14.625,
+        "p99_latency_mean": 1.5,
+        "action_counts_per_episode_mean": {
+          "SERVE_CLASSICAL": 0.0,
+          "SERVE_PQC": 15.375,
+          "SERVE_HYBRID": 19.25,
+          "REUSE": 215.375,
+          "REKEY_NOW": 0.0
+        },
+        "n_eval_seeds": 8,
+        "cost_ratio_vs_published_masked_dqn": 0.4684488968692859
+      },
+      "extended_grid_plain_threshold": {
+        "0.1": {
+          "total_reward_mean": -54624.69307499994,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 5.06498921394634
+        },
+        "0.2": {
+          "total_reward_mean": -49989.70534999996,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 4.635217227828895
+        },
+        "0.3": {
+          "total_reward_mean": -47363.52084999997,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 4.391708378304197
+        },
+        "0.4": {
+          "total_reward_mean": -45840.233749999985,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 4.250463964891197
+        },
+        "0.5": {
+          "total_reward_mean": -44558.58375,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 4.13162497357382
+        },
+        "0.6": {
+          "total_reward_mean": -43052.645000000004,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 3.9919891587759024
+        },
+        "0.7": {
+          "total_reward_mean": -41578.74750000001,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 3.8553243187609194
+        },
+        "0.8": {
+          "total_reward_mean": -40008.72625000002,
+          "source": "from the Gate W3 log, not re-run",
+          "cost_ratio_vs_published_masked_dqn": 3.7097465543971326
+        },
+        "0.9": {
+          "total_reward_mean": -38566.87000000001,
+          "source": "Step 1 gate, measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 3.576052689165082
+        },
+        "0.95": {
+          "total_reward_mean": -37829.92125000002,
+          "source": "measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 3.507720269157591
+        },
+        "0.99": {
+          "total_reward_mean": -37285.220000000016,
+          "source": "measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 3.457213697847705
+        },
+        "1.0": {
+          "total_reward_mean": -16939.026249999974,
+          "source": "measured in this run",
+          "cost_ratio_vs_published_masked_dqn": 1.5706447106843335
+        }
+      },
+      "extended_grid_plain_threshold_best_t": 1.0,
+      "extended_grid_plain_threshold_best_total_reward_mean": -16939.026249999974
+    }
+  }
+}

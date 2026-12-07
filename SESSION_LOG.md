@@ -46,6 +46,23 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission threshold-grid extension to t = 1.0 + reuse-aware threshold] — 2026-12-07 — post-submission/threshold-grid
+
+**Session goal:** post-submission evaluation (report, deck and paper frozen): the report tunes the static threshold over t in {0.1..0.9} and picks the grid edge, 0.9; measure t = 0.95, 0.99, 1.0 and a threshold rule that also reuses keys, so the honest margin is known before a viva. No existing number may change.
+**What got done:**
+- Started on `post-submission/reproducibility` (`25950d8`, `main` at `39a1b25`, tree clean); created `post-submission/threshold-grid` from it. Re-hashed all 26 checkpoints against `docs/checkpoints_sha256.txt` (all match) and snapshotted SHA-256 of the existing result files before running (helper: `C:\Placements\capstone_docs\claude_code_prompts\T2_work\hash_check.py`, standard library only).
+- **New files:** `experiments/post_submission_threshold_grid.py` (imports the helpers of `experiments/remeasure_baselines.py`, never its `main()`; commit `95a5862`, committed before the run), `docs/post_submission_threshold_grid_results.json`, `docs/post_submission_threshold_grid.md`. Changed: `PROGRESS.md` (new top entry), this file.
+- Commands: `python -m experiments.post_submission_threshold_grid --step1-only` (gate, 2.2 s, estimate 33 s), then `python -m experiments.post_submission_threshold_grid` (32.12 s, 30 evaluations, exit 0), plus the hash helper and explicit-path `git add` / `git commit` (no push).
+**Results (post-submission, from the results JSON):** Step 1 gate MATCH (S1 -64,648.45, S3 -38,566.87). Static t = 0.95: -64,488.24 / -37,829.92; t = 0.99: -64,488.24 / -37,285.22; t = 1.0: -16,939.03 on both (1.47x / 1.57x the DQN), per-seed identical to `AlwaysPQCPolicy`; tuned plain threshold over {0.1..1.0} is t = 1.0. Reuse-aware threshold best t = 1.0: -5,052.11 on both (0.44x / 0.47x), vs reuse-first -5,062.76 (`docs/baselines_remeasured.md`).
+**Nothing was trained**, no pytest, no other script run, and no existing result file, code, config or test changed (hashes re-checked after the run).
+**What's working:** the gate reproduces; the equivalence check holds exactly.
+**What's broken / incomplete:** `pool_fill` was not logged, so why S1's reward jumps between t = 0.99 and 1.0 is inferred from action counts only; the DQN was not re-evaluated (published constants used); S3 does not stress these policies.
+**Blockers:** none. Not pushed, not merged.
+**Next session will:** the author decides how to disclose the extended grid before the viva (the report's H3 numbers stay as they are).
+**Hard Rules check:** evaluation only; masks untouched (below-floor 0.0000 for every new policy); every number copied from the results JSON or a named existing file.
+
+---
+
 ### [SOLO — post-submission reproducibility: backup, Phase 4b drivers, checkpoint hashes, README/PROGRESS sync] — 2026-12-07 — post-submission/reproducibility
 
 **Session goal:** post-submission housekeeping only (report, deck and paper are frozen): back up the gitignored `checkpoints/` and `scratchpad/`, put the Phase 4b drivers under version control unchanged, record SHA-256 of every checkpoint, and bring README/PROGRESS up to date with the 2026-11-16 work. Must not change any result or any reported number.
