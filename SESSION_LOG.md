@@ -46,6 +46,24 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission reproducibility: backup, Phase 4b drivers, checkpoint hashes, README/PROGRESS sync] — 2026-12-07 — post-submission/reproducibility
+
+**Session goal:** post-submission housekeeping only (report, deck and paper are frozen): back up the gitignored `checkpoints/` and `scratchpad/`, put the Phase 4b drivers under version control unchanged, record SHA-256 of every checkpoint, and bring README/PROGRESS up to date with the 2026-11-16 work. Must not change any result or any reported number.
+**What got done:**
+- Started on `main` (`39a1b25`, `main` and `camera-ready-baselines` identical, working tree clean, `core.autocrlf=true`); created `post-submission/reproducibility` with `git switch -c post-submission/reproducibility main`.
+- **Backup** (before anything else): Python `shutil.copytree` of `checkpoints/` and `scratchpad/` to `C:\Placements\smartkeynet_backup_2026-12-07\`, then SHA-256 of every source file vs its copy: 42/42 match (checkpoints 26 files / 8,401,003 bytes; scratchpad 16 files / 1,515,489 bytes), no missing or extra files; `SHA256_MANIFEST.txt` written there. Helper scripts: `C:\Placements\capstone_docs\claude_code_prompts\T1_work\` (`backup_and_hash.py`, `copy_drivers.py`, `ckpt_hashes.py`; standard library only).
+- **New files:** `experiments/phase4b_{common,gate_w3,s3_comparison,s5_dose_response,s6,train_all}.py` (`shutil.copy2` from `scratchpad/`; SHA-256 identical to the sources; NOT edited, NOT run; they still `from scratchpad.phase4b_common import ...`), `experiments/PHASE4B_README.md`, `docs/checkpoints_sha256.txt`, `docs/checkpoints_sha256.md` (`dqn_s1.pt` and `dqn_s1_seed1.pt` have the same SHA-256).
+- **Changed files:** `README.md` (attacked-floor re-check cited from `docs/s5_attacked_floor_check.md`; reuse-first added to the baselines mentions, a headline bullet and the repo table; 872-passed count dated 2026-09-27 and marked not re-run since; Phase 4b scripts line; new repo-table rows; checkpoint-hash pointer in the gotchas), `PROGRESS.md` (new top entry; an update note appended to the camera-ready-baselines entry), this file.
+- Commands that mattered: the three helper scripts above, `git switch -c`, `git rev-parse`, `git diff`, explicit-path `git add` and `git commit` (no push).
+**Nothing was trained, evaluated or tested.** No repo module, `phase4b_*` script or `pytest` (not even `--collect-only`) was run. No report number changed; every number added to README/PROGRESS/docs is copied from `docs/s5_attacked_floor_check.md`, `docs/baselines_remeasured.md`, or the hash/size output of this session.
+**What's working:** the backup verifies; the six driver copies match their sources byte for byte.
+**What's broken / incomplete:** the driver copies only run from the repo root with the original `scratchpad/` present and would overwrite checkpoints/results if run; the full-suite count (872 passed/1 xfailed, 2026-09-27) predates `tests/test_reuse_first.py` and is not re-run; the scratchpad result JSONs are not committed (hashes only, in `experiments/PHASE4B_README.md`).
+**Blockers:** none. Not pushed, not merged to `main`.
+**Next session will:** decide whether to publish the checkpoints (GitHub release or hashes only), whether to commit the scratchpad result JSONs, and when to run a fresh full `pytest`.
+**Hard Rules check:** docs/housekeeping only; `env/`, `agents/`, harness, reward, floor table, configs and tests untouched; checkpoints, `scratchpad/`, `data/` and `.claude/` were read only (re-hashed against the manifest at the end).
+
+---
+
 ### [SOLO — S5 attacked-floor verification on the current sweep] — 2026-11-16 — camera-ready-baselines
 
 **Session goal:** verify on the CURRENT S5 sweep (Phase 4b / 2026-09-14 cold-start-fix re-run; Fig. 4: plateau 0.2984 at alpha >= 0.6) that every masked-agent decision met the floor computed from the ATTACKED posture — previously documented only for the 2026-08-26 sweep. Read-only.

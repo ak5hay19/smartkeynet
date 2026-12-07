@@ -23,7 +23,10 @@ reproduces a security *term* in the reward instead of masking it, and
 (2) an adversarial steering attack tries to poison the threat forecast
 itself to talk the floor down — the masking layer's own guarantee held
 in the original 2026-08-26 sweep (zero attacked-floor violations at
-every seed/alpha), even though the attack does measurably suppress
+every seed/alpha) and was re-checked on the current (2026-09-14) sweep
+on 2026-11-16: 0 of 13,750 masked decisions below the floor shown
+([`docs/s5_attacked_floor_check.md`](./docs/s5_attacked_floor_check.md),
+commit `39a1b25`), even though the attack does measurably suppress
 detection at high attack strength (see
 [Known limitations](#known-limitations--caveats)).
 
@@ -68,6 +71,8 @@ tests skip and `/capture` shows an explicit "unavailable" page.
   error on a fresh clone; the exact dependency of every panel/demo is
   in the table under
   [How to reproduce / regenerate results](#how-to-reproduce--regenerate-results).
+  To check local checkpoints against the recorded hashes, see
+  [`docs/checkpoints_sha256.txt`](./docs/checkpoints_sha256.txt).
 - `data/raw/` is gitignored too (the RT-IoT2022 CSV is not
   redistributed here). The real-forecaster replay used by the
   S1/S3/S6 panels reads `data/raw/rt_iot2022/RT_IOT2022.csv`; fetch it
@@ -93,6 +98,9 @@ This is the real command (`pytest.ini` pins `testpaths = tests`,
 ```
 872 passed, 1 xfailed
 ```
+
+That count was measured on 2026-09-27, before `tests/test_reuse_first.py`
+was added (commit `7712c71`), and has **not been re-run** since.
 
 That count was measured on the development machine, where the
 checkpoints, the `data/raw/` CSV, and `tshark` were all present. Tests
@@ -259,9 +267,11 @@ print(record.checkpoint_path)
 ```
 
 (The exact driver scripts used for Phase 4b lived in the gitignored
-`scratchpad/` and are not in the repo; the table above and
-`PROGRESS.md`'s Phase 4b entry record the conventions they followed.
-Seeds/steps override via `training_overrides`.) `train()` refuses to run
+`scratchpad/`. Unchanged copies are now in `experiments/phase4b_*.py`
+— **not re-run**, and they still import `scratchpad.phase4b_common`; see
+[`experiments/PHASE4B_README.md`](./experiments/PHASE4B_README.md). The
+table above and `PROGRESS.md`'s Phase 4b entry record the conventions
+they followed. Seeds/steps override via `training_overrides`.) `train()` refuses to run
 (`ValueError`) if the config sets `train_eligible: false` — currently
 only `configs/scenarios/s6_migration.yaml`, because S6 is held-out
 evaluation only, never a training scenario (Hard Rule 8).
@@ -310,6 +320,12 @@ search), sourced from `PROGRESS.md`/`SESSION_LOG.md` and
   the same two-plateau shape off a much higher baseline).
 - **Posture validation (pcap + real held-out spans, 100 decisions):**
   CALM 66 / ELEVATED 4 / HIGH 30; zero floor-monotonicity violations.
+- **Reuse-first heuristic (measured 2026-11-16, S1 and S3, eval seeds
+  900-907):** `total_reward` **-5,062.76 ± 171.15** on both scenarios,
+  i.e. **0.44×** (S1) and **0.47×** (S3) the masked DQN's published
+  cost (-11,524.57 / -10,784.76), with a 0.0000 below-floor rate. A
+  one-line rule is cheaper than the DQN under this reward; see
+  `docs/baselines_remeasured.md` for what that does and does not mean.
 
 ## Repository structure
 
@@ -329,11 +345,16 @@ search), sourced from `PROGRESS.md`/`SESSION_LOG.md` and
 | `forecaster/dataset.py`, `forecaster/train.py` | **Still stubs** (`NotImplementedError`) — the originally-planned rollout-log windowing/training entry points, superseded in practice by `rt_iot_features.py` + `train_threat_lstm.py` above. |
 | `metrics/regret.py` | `compute_episode_metrics()`/`attribute_regret()` — regret/churn accounting (forced-rekey ratio, deferral counts). |
 | `agents/dqn.py` | `DQNAgent`/`QNetwork` — the masked DQN itself. Masking applied at both action-selection and bootstrap-target time. |
-| `agents/baselines.py` | The four Hard-Rule-7-mandated tuned non-RL baselines: `AlwaysPQCPolicy`, `AlwaysHybridPolicy`, `StaticThresholdPolicy` (grid-searchable), `RandomPolicy`. |
+| `agents/baselines.py` | The four Hard-Rule-7-mandated tuned non-RL baselines: `AlwaysPQCPolicy`, `AlwaysHybridPolicy`, `StaticThresholdPolicy` (grid-searchable), `RandomPolicy`. A fifth rule, reuse-first, was added on 2026-11-16 in its own file (next row); results in `docs/baselines_remeasured.md`. |
+| `agents/reuse_first.py` | `ReuseFirstPolicy` (added 2026-11-16, commit `7712c71`): `REUSE` if legal, else the lowest legal action. Not one of the four Hard-Rule-7 baselines. |
 | `agents/soft_reward_baseline.py` | The reward-shaped comparison agent: reuses `DQNAgent` unmodified, but trains with `security_masking: false` and a reward that includes a `w_sec * security_score(tier)` term — the "what if we didn't mask" control. |
 | `attack/trace_generator.py`, `attack/attacking_provider.py` | The steering attack: `generate_adversarial_window()` implements the paper's equation 7 input-shaping; `AttackingForecastProvider` wraps a real forecaster to inject it live into an episode. |
 | `experiments/harness.py` | `run_scenario`/`run_grid`/`evaluate_multi_seed`/`evaluate_attack_multi_seed` — the evaluation harness every real number in this repo was measured through. |
 | `experiments/train.py` | `train()`/`train_soft_reward_baseline()` — training entry points, both scenario-parameterized, both accepting a `forecast_provider_factory`. |
+| `experiments/remeasure_baselines.py` | Re-measures the non-learned baselines (and reuse-first) on S1/S3 under the current configuration; results in `docs/baselines_remeasured.md`. |
+| `experiments/s5_attacked_floor_check.py` | Read-only check of the attacked-floor count on the current S5 sweep; results in `docs/s5_attacked_floor_check.md`. |
+| `experiments/phase4b_*.py`, `experiments/PHASE4B_README.md` | Byte-identical, not-re-run copies of the gitignored Phase 4b campaign drivers (they still import `scratchpad.phase4b_common`); the README lists what each reads/writes and the dangers of running them. |
+| `docs/checkpoints_sha256.txt`, `docs/checkpoints_sha256.md` | SHA-256 of every file in the local `checkpoints/` folder (`sha256sum -c` format) and a table with each file's role. The checkpoints themselves are not in git. |
 | `dashboard/app.py` | The local server: the 11-panel registry (`PANELS`), the `/v2` tabbed shell, `/classic`, and the live `/upload` and `/capture` routes. |
 | `dashboard/upload_demo.py`, `dashboard/live_capture.py`, `dashboard/render_upload.py` | The upload/capture pipeline driver, the bounded `tshark` live-capture wrapper, and the pure renderer for their result/form/error pages (including the three caveats). |
 | `dashboard/explain.py` | `explain_decision()` — the real, policy-agnostic "why did it pick this action" backend (reads the mask/floor/cost tables directly, zero drift by construction). |
@@ -384,7 +405,9 @@ both operate through.
 - All six scenarios (S1–S6), each independently dispatched and tested.
 - The masked DQN agent, all four tuned non-RL baselines (Hard Rule 7),
   and the soft-reward reproduction baseline — retrained under the real
-  forecaster and recalibrated floor table.
+  forecaster and recalibrated floor table. A fifth rule, reuse-first
+  (`agents/reuse_first.py`, commit `7712c71`), was added on 2026-11-16;
+  results in `docs/baselines_remeasured.md`.
 - **The real threat forecaster**: RT-IoT2022 ingestion, a trained LSTM
   (leakage-free temporal split, class-weighted loss; validation
   macro-F1 0.986, non-degenerate), the held-out replay provider, and the
@@ -451,8 +474,11 @@ These are understood, investigated findings — reported in
   detected threat from being walked back down, but cannot manufacture a
   detection the (attacked) sensor suppressed for the whole episode — not
   a `compute_mask` defect. Zero attacked-floor violations was verified
-  for the original 2026-08-26 sweep; it is not separately re-reported
-  for the 2026-09-14 re-run.
+  for the original 2026-08-26 sweep and re-checked on the current
+  2026-09-14 sweep on 2026-11-16: 0 of 13,750 masked decisions below the
+  floor shown, `docs/s5_attacked_floor_check.md` (commit `39a1b25`).
+  That count is against the floor the agent was *shown*, not the true
+  floor; the V(π) step above is the measure against the true floor.
 - **Posture is mostly CALM; ELEVATED is only transient.** On real
   data, a steady-calm span stays CALM and a steady-attack span goes
   HIGH; ELEVATED appears only during a genuine benign→attack
