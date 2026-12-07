@@ -1,0 +1,117 @@
+# Floor table used in the submitted Phase-3 report and the UPCON 2026 paper
+# (Table 5.5 / Table II). Generated from env/masking.py on 2026-12-08; the
+# Python dict remains the default; tests check this file equals it.
+name: report_table
+description: Submitted floor table (class x posture -> minimum tier), identical to env/masking.py's built-in
+  default.
+tiers:
+- SERVE_CLASSICAL
+- SERVE_PQC
+- SERVE_HYBRID
+cells:
+  S0:
+    CALM: SERVE_CLASSICAL
+    ELEVATED: SERVE_CLASSICAL
+    HIGH: SERVE_PQC
+  S1:
+    CALM: SERVE_CLASSICAL
+    ELEVATED: SERVE_PQC
+    HIGH: SERVE_PQC
+  S2:
+    CALM: SERVE_PQC
+    ELEVATED: SERVE_PQC
+    HIGH: SERVE_HYBRID
+  S3:
+    CALM: SERVE_HYBRID
+    ELEVATED: SERVE_HYBRID
+    HIGH: SERVE_HYBRID
+basis:
+  S0:
+    CALM:
+      kind: judgment
+      reasoning: S0 is public/non-sensitive telemetry (env/contracts.py::SensitivityClass) with no Harvest-Now-Decrypt-Later-relevant
+        confidentiality exposure. None of the four standards this module cites (NIST FIPS 203; NIST SP
+        800-57 Part 1 Rev. 5; NSA/CNSA 2.0; ETSI GS QKD 014 V1.1.1) impose a protection floor on data
+        with no confidentiality value to protect -- SERVE_CLASSICAL absent any detected threat is a design
+        default, not something any of them require.
+    ELEVATED:
+      kind: judgment
+      reasoning: 'Same reasoning as (S0, CALM): an ELEVATED-but-not-HIGH signal doesn''t create confidentiality
+        exposure S0 didn''t already lack. Held at SERVE_CLASSICAL by the same design choice, not escalated
+        a step early.'
+    HIGH:
+      kind: judgment
+      reasoning: Explicitly NOT standards-required -- S0 has no confidentiality exposure for any of the
+        four cited standards to protect, at any posture. Stepping to SERVE_PQC only at the highest discrete
+        threat posture is a deliberate, low-cost engineering choice (SERVE_PQC is this codebase's 'free'
+        workhorse tier -- no pool draw, no legacy-interop cost beyond what request-generator-level `pqc_capable`
+        already handles) to reduce the diversity of still-classical-only crypto pathways while the system-wide
+        threat signal is at its worst -- operational defense-in-depth, not a confidentiality requirement.
+  S1:
+    CALM:
+      kind: judgment
+      reasoning: S1 is routine business data (env/contracts.py::SensitivityClass) with no acute HNDL exposure.
+        NIST SP 800-57 Part 1 Rev. 5's general graduated-protection posture (protection intensity should
+        track data sensitivity and expected lifetime) is consistent with leaving S1 at SERVE_CLASSICAL
+        absent any detected threat, but SP 800-57 does not name this project's sensitivity classes or
+        dictate this specific boundary -- informed by, not required by, that standard.
+    ELEVATED:
+      kind: judgment
+      reasoning: 'Informed by NIST FIPS 203, "Module-Lattice-Based Key-Encapsulation Mechanism Standard"
+        (Aug 2024): FIPS 203 standardizes ML-KEM as a no-extra-cost quantum-resistant option (this codebase''s
+        SERVE_PQC tier), so once any elevated threat signal is detected there is no reason to keep serving
+        S1 on a classically-secure-only scheme. FIPS 203 defines the algorithm and its security categories;
+        it does not itself say *when* a system should invoke it -- the escalation trigger (posture >=
+        ELEVATED) is this project''s judgment.'
+    HIGH:
+      kind: judgment
+      reasoning: 'Capped at SERVE_PQC even at HIGH: S1 does not carry the long-lived/regulated exposure
+        that NIST SP 800-57 Part 1 Rev. 5''s cryptoperiod-by-sensitivity framing associates with needing
+        the strongest available tier. Escalating S1 all the way to SERVE_HYBRID at any posture is not
+        grounded in any of the four cited standards, so it deliberately isn''t done here -- an engineering
+        judgment about where to cap this class, not a citation.'
+  S2:
+    CALM:
+      kind: judgment
+      reasoning: S2 is regulated/financial data (env/contracts.py::SensitivityClass). NIST SP 800-57 Part
+        1 Rev. 5's general risk-graduated protection posture (higher-impact data warrants stronger controls)
+        supports defaulting S2 to SERVE_PQC even absent a detected threat -- but SP 800-57 does not name
+        'regulated/financial data' as a class or mandate SERVE_PQC specifically for it, so this is engineering
+        judgment informed by, not dictated by, that standard.
+    ELEVATED:
+      kind: judgment
+      reasoning: Same basis as (S2, CALM); already at the SERVE_PQC floor, so ELEVATED changes nothing.
+    HIGH:
+      kind: judgment
+      reasoning: Informed by NIST SP 800-57 Part 1 Rev. 5's graduated-response posture and ETSI GS QKD
+        014 V1.1.1 (Feb 2019, the QKD key-delivery API spec -- establishes what a 'QKD-backed' SERVE_HYBRID
+        tier assumes technically). Under a confirmed HIGH threat signal, the second-most-sensitive class
+        escalates to this system's strongest tier -- consistent with SP 800-57's escalation philosophy,
+        not a literal requirement of it or of ETSI GS QKD 014.
+  S3:
+    CALM:
+      kind: citation_with_judgment
+      reasoning: 'CHANGED this recalibration (was SERVE_PQC). Direct, strong basis: NSA/CNSA 2.0 ("Commercial
+        National Security Algorithm Suite 2.0", Sept 2022, updated Dec 2024) sets a 2030 deadline for
+        National Security Systems to be FULLY quantum-resistant. S3 is patient-record-grade data with
+        a decades-long confidentiality lifetime (env/contracts.py::SensitivityClass) -- exactly the long-lived,
+        high-value data that CNSA 2.0''s harvest-now-decrypt-later-driven urgency targets. That gives
+        a strong, direct basis for making S3''s floor NOT depend on the currently observed threat posture
+        at all: gating the single highest-sensitivity class behind reactive threat detection would defeat
+        the entire preemptive point of a hard transition deadline, so the floor is set the same at CALM
+        as at HIGH rather than escalating gradually. Explicit judgment layered on top, stated to avoid
+        overclaiming: CNSA 2.0 itself only mandates quantum-resistance, which SERVE_PQC alone already
+        satisfies -- it does not mandate the additional QKD-derived SERVE_HYBRID layer. That the unconditional
+        floor is specifically SERVE_HYBRID (not ''merely'' SERVE_PQC) is this project''s own engineering
+        judgment about how much margin the top-sensitivity class deserves, not something CNSA 2.0 itself
+        requires.'
+    ELEVATED:
+      kind: citation_with_judgment
+      reasoning: Same value as before this recalibration. Same CNSA 2.0-grounded basis as (S3, CALM) --
+        see that entry for the full reasoning and its explicit scope limit; S3 is already at its unconditional
+        SERVE_HYBRID floor, so ELEVATED changes nothing.
+    HIGH:
+      kind: citation_with_judgment
+      reasoning: Same value as before this recalibration. Same CNSA 2.0-grounded basis as (S3, CALM) --
+        already at the unconditional SERVE_HYBRID floor, the system's strongest tier, so there is no further
+        cell to escalate to.

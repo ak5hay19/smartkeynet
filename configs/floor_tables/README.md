@@ -1,0 +1,47 @@
+# Floor tables
+
+A floor table maps (sensitivity class S0–S3) × (threat posture CALM / ELEVATED / HIGH)
+to the minimum key tier (`SERVE_CLASSICAL`, `SERVE_PQC` or `SERVE_HYBRID`). The built-in
+default lives in `env/masking.py` (`_PLACEHOLDER_FLOOR_TABLE`, justified cell by cell in
+`_FLOOR_TABLE_CALIBRATION`). Files in this folder let you supply a different table without
+editing code.
+
+## Files
+
+- `report_table.yaml` — the table used in the submitted Phase-3 report and the UPCON 2026
+  paper. It is **generated** from `env/masking.py` and `tests/test_floor_table_config.py`
+  checks that it equals the Python dict (cells and per-cell basis).
+
+## Using a table
+
+Add one optional top-level key to a config:
+
+```yaml
+floor_table_path: configs/floor_tables/<name>.yaml
+```
+
+Relative paths resolve against the repository root. If the key is absent (the case for every
+existing config), the built-in table is used and behaviour is unchanged. The environment loads
+and validates the file once at construction, and `run_scenario_under_attack` builds its
+true-posture shadow table from the environment's active table, so V(π) is measured against
+the same floor the agent faces.
+
+## File format
+
+`name`, `description`, `tiers`, `cells` (class → posture → tier name) and `basis`
+(class → posture → `kind` + `reasoning`).
+
+## Validation (a violation raises `ValueError`)
+
+1. Exactly the 12 (class, posture) cells — none missing, none extra.
+2. Every tier is `SERVE_CLASSICAL`, `SERVE_PQC` or `SERVE_HYBRID`.
+3. Every class row is non-decreasing in posture (report Eq. 5.1 / paper Eq. 3, which
+   Proposition 1 needs).
+4. `basis` covers exactly the same 12 cells and each `kind` is `citation`, `judgment` or
+   `citation_with_judgment`.
+
+## Limitation
+
+**The dashboard modules (`dashboard/explain.py`, `dashboard/render_migration_wave.py`) still
+read the built-in default table; panels rendered with a different table would show the wrong
+floor until they are wired too.**

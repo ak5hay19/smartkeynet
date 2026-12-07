@@ -325,7 +325,7 @@ from env.contracts import (
 )
 from env.deferral_queue import DeferralQueue
 from env.forecast_provider import MovingAverageForecaster
-from env.masking import PolicyTable, compute_mask
+from env.masking import _PLACEHOLDER_FLOOR_TABLE, PolicyTable, compute_mask, load_floor_table
 from env.pool_sim import PoolSim, SyntheticSKRQBERTrace
 from env.request_generator import RequestGenerator, build_tenant_graph, random_request_generator
 
@@ -503,6 +503,14 @@ class SmartKeyNetEnv(gym.Env):
         # led here (this was flagged and signed off before being built, per
         # this file's own "do not touch without flagging first" convention).
         self._security_masking = bool(config.get("security_masking", True))
+        # Optional floor table (post-submission fix 1c, 2026-12-08):
+        # `floor_table_path` absent/None -> `self._floor_table = None` and
+        # `PolicyTable()` uses the built-in default, byte-for-byte as
+        # before. Set -> loaded and validated once here.
+        floor_table_path = config.get("floor_table_path")
+        self._floor_table: dict[tuple[SensitivityClass, ThreatPosture], Action] | None = (
+            load_floor_table(floor_table_path)[0] if floor_table_path is not None else None
+        )
         self._seed = config.get("seed")
         self._max_steps = config.get("max_steps")
         self._load_spike_cfg = self._build_load_spike_cfg(config.get("load_spike"))
@@ -593,6 +601,13 @@ class SmartKeyNetEnv(gym.Env):
         self._current_reuse_masked_due_to_age = False
         self._current_mask: ActionMask | None = None
 
+    @property
+    def floor_table(self) -> dict[tuple[SensitivityClass, ThreatPosture], Action]:
+        """The active floor table: the configured YAML table, or the
+        built-in `_PLACEHOLDER_FLOOR_TABLE` when `floor_table_path` is unset.
+        Read-only by convention -- do not mutate."""
+        return self._floor_table if self._floor_table is not None else _PLACEHOLDER_FLOOR_TABLE
+
     # -----------------------------------------------------------------
     # Gymnasium API
     # -----------------------------------------------------------------
@@ -617,7 +632,7 @@ class SmartKeyNetEnv(gym.Env):
         )
         self._last_pool_state = self._pool_sim.reset()
         self._deferral_queue = DeferralQueue()
-        self._policy_table = PolicyTable()  # fresh every episode -- sticky ratchet must not carry over
+        self._policy_table = PolicyTable(self._floor_table)  # fresh every episode -- sticky ratchet must not carry over
         self._forecaster = (
             self._forecast_provider_factory(episode_seed)
             if self._forecast_provider_factory is not None

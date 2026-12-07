@@ -252,6 +252,131 @@ _FLOOR_TABLE_CALIBRATION: dict[tuple[SensitivityClass, ThreatPosture], FloorCali
 }
 
 
+# ---------------------------------------------------------------------------
+# Optional YAML floor table (post-submission fix 1c, 2026-12-08).
+#
+# `_PLACEHOLDER_FLOOR_TABLE` above remains the built-in default and is
+# untouched. A caller (via the optional `floor_table_path` config key, see
+# `env/environment.py`) may instead supply a table as a YAML file; it is
+# loaded by `load_floor_table` and checked by `validate_floor_table` before
+# `PolicyTable` will use it. With no table supplied, nothing here runs.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+_FLOOR_TABLE_TIERS: tuple[Action, ...] = (Action.SERVE_CLASSICAL, Action.SERVE_PQC, Action.SERVE_HYBRID)
+_FLOOR_TABLE_KINDS: tuple[str, ...] = ("citation", "judgment", "citation_with_judgment")
+_FLOOR_TABLE_CELLS: frozenset[tuple[SensitivityClass, ThreatPosture]] = frozenset(
+    (sc, p) for sc in SensitivityClass for p in ThreatPosture
+)
+
+
+def _cell_label(cell: Any) -> str:
+    if isinstance(cell, tuple) and len(cell) == 2:
+        return "(" + ", ".join(getattr(c, "name", str(c)) for c in cell) + ")"
+    return str(cell)
+
+
+def validate_floor_table(
+    table: dict[Any, Any],
+    basis: dict[Any, Any] | None = None,
+) -> None:
+    """Raise `ValueError` unless `table` (and `basis`, if given) is a legal floor table.
+
+    Checks: (a) exactly the 12 (class, posture) cells, no missing, no
+    extra; (b) every value is SERVE_CLASSICAL, SERVE_PQC or SERVE_HYBRID;
+    (c) every class row is non-decreasing in posture (report Eq. 5.1 /
+    paper Eq. 3 -- what Proposition 1 needs). If `basis` is given it must
+    cover exactly the same 12 cells and every `kind` must be one of
+    "citation", "judgment", "citation_with_judgment".
+    """
+    keys = set(table.keys())
+    missing = sorted(_cell_label(c) for c in _FLOOR_TABLE_CELLS - keys)
+    extra = sorted(_cell_label(c) for c in keys - _FLOOR_TABLE_CELLS)
+    if missing:
+        raise ValueError(f"floor table is missing cell(s): {', '.join(missing)}")
+    if extra:
+        raise ValueError(f"floor table has unexpected extra cell(s): {', '.join(extra)}")
+
+    for cell in sorted(_FLOOR_TABLE_CELLS):
+        value = table[cell]
+        if value not in _FLOOR_TABLE_TIERS or not isinstance(value, Action):
+            raise ValueError(
+                f"floor table cell {_cell_label(cell)} has illegal tier {value!r}; "
+                f"must be one of {[a.name for a in _FLOOR_TABLE_TIERS]}"
+            )
+
+    for sc in SensitivityClass:
+        row = [int(table[(sc, p)]) for p in ThreatPosture]
+        if any(b < a for a, b in zip(row, row[1:])):
+            raise ValueError(
+                f"floor table row {sc.name} is not non-decreasing in posture "
+                f"(CALM, ELEVATED, HIGH -> {[Action(v).name for v in row]}); "
+                "a higher threat posture may never lower the floor (Eq. 5.1)"
+            )
+
+    if basis is not None:
+        bkeys = set(basis.keys())
+        bmissing = sorted(_cell_label(c) for c in _FLOOR_TABLE_CELLS - bkeys)
+        bextra = sorted(_cell_label(c) for c in bkeys - _FLOOR_TABLE_CELLS)
+        if bmissing:
+            raise ValueError(f"floor table basis is missing cell(s): {', '.join(bmissing)}")
+        if bextra:
+            raise ValueError(f"floor table basis has unexpected extra cell(s): {', '.join(bextra)}")
+        for cell in sorted(_FLOOR_TABLE_CELLS):
+            kind = basis[cell].kind
+            if kind not in _FLOOR_TABLE_KINDS:
+                raise ValueError(
+                    f"floor table basis cell {_cell_label(cell)} has unknown kind {kind!r}; "
+                    f"must be one of {list(_FLOOR_TABLE_KINDS)}"
+                )
+
+
+def load_floor_table(
+    path: str | Path,
+) -> tuple[
+    dict[tuple[SensitivityClass, ThreatPosture], Action],
+    dict[tuple[SensitivityClass, ThreatPosture], FloorCalibrationBasis],
+]:
+    """Read a floor-table YAML file and return `(table, basis)`, validated.
+
+    A relative `path` is resolved against the repository root (not the
+    current directory). Raises `ValueError` on any malformed or illegal
+    content (see `validate_floor_table`).
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        p = _REPO_ROOT / p
+    with open(p, "r", encoding="utf-8") as f:
+        doc = yaml.safe_load(f)
+    if not isinstance(doc, dict) or "cells" not in doc or "basis" not in doc:
+        raise ValueError(f"floor table file {p} must be a mapping with 'cells' and 'basis' keys")
+
+    def _enum(enum_cls: Any, name: Any, what: str) -> Any:
+        if not isinstance(name, str) or name not in enum_cls.__members__:
+            raise ValueError(f"floor table file {p}: unknown {what} {name!r}")
+        return enum_cls[name]
+
+    table: dict[tuple[SensitivityClass, ThreatPosture], Action] = {}
+    for sc_name, row in doc["cells"].items():
+        sc = _enum(SensitivityClass, sc_name, "sensitivity class")
+        for p_name, tier_name in row.items():
+            table[(sc, _enum(ThreatPosture, p_name, "posture"))] = _enum(Action, tier_name, "tier")
+
+    basis: dict[tuple[SensitivityClass, ThreatPosture], FloorCalibrationBasis] = {}
+    for sc_name, row in doc["basis"].items():
+        sc = _enum(SensitivityClass, sc_name, "sensitivity class")
+        for p_name, entry in row.items():
+            if not isinstance(entry, dict) or set(entry) != {"kind", "reasoning"}:
+                raise ValueError(
+                    f"floor table file {p}: basis for {sc_name}/{p_name} must have exactly "
+                    "the fields 'kind' and 'reasoning'"
+                )
+            basis[(sc, _enum(ThreatPosture, p_name, "posture"))] = FloorCalibrationBasis(
+                kind=entry["kind"], reasoning=entry["reasoning"]
+            )
+
+    validate_floor_table(table, basis)
+    return table, basis
+
+
 class PolicyTable:
     """Maps (sensitivity_class, threat_posture) -> minimum tier (`Action` floor).
 
@@ -284,8 +409,15 @@ class PolicyTable:
     episode) should construct a new `PolicyTable`.
     """
 
-    def __init__(self) -> None:
-        self._table = _PLACEHOLDER_FLOOR_TABLE
+    def __init__(self, table: dict[tuple[SensitivityClass, ThreatPosture], Action] | None = None) -> None:
+        """`table=None` (the default) uses `_PLACEHOLDER_FLOOR_TABLE`
+        exactly as before. A given table is validated
+        (`validate_floor_table`) and then used."""
+        if table is None:
+            self._table = _PLACEHOLDER_FLOOR_TABLE
+        else:
+            validate_floor_table(table)
+            self._table = table
         self._ratcheted_posture: ThreatPosture = ThreatPosture.CALM
 
     def floor(self, sensitivity_class: SensitivityClass, threat_posture: ThreatPosture) -> Action:

@@ -517,9 +517,10 @@ def run_scenario_under_attack(
     attacking_provider = AttackingForecastProvider(
         base_provider=base_provider_factory(), alpha=alpha, shadow_provider=shadow_provider
     )
-    shadow_policy_table = PolicyTable()
-
     env = SmartKeyNetEnv(env_config, forecast_provider_factory=lambda _seed: attacking_provider)
+    # Shadow (TRUE-posture) floor must use the same table as the env, else
+    # V(pi) would be measured against the wrong floor (fix 1c).
+    shadow_policy_table = PolicyTable(env.floor_table)
     state, info = env.reset(seed=seed)
 
     latencies: list[float] = []

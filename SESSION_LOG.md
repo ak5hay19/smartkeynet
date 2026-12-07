@@ -46,6 +46,24 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission fix 1c: floor table as YAML input] — 2026-12-08 — post-submission/floor-table-config
+
+**Session goal:** make the floor table (class x posture -> minimum tier, plus per-cell basis) an optional, validated YAML input (`floor_table_path`) so later tasks can test other tables without editing code; with no table configured, behaviour must be unchanged (report, deck and paper frozen).
+**What got done:**
+- Step 0/1: `main` = `203b785`, tag `report-submission-2026-12` present, tree clean; created `post-submission/floor-table-config` from `main`.
+- Step 2 consumers found: evaluation path = `env/environment.py` (`PolicyTable()` in `reset()`) and `experiments/harness.py` (`shadow_policy_table`); `dashboard/explain.py` and `dashboard/render_migration_wave.py` read `_PLACEHOLDER_FLOOR_TABLE` directly (left untouched, documented limitation); the rest are tests. No other evaluation-path consumer.
+- Step 3: one-off generator `C:\Placements\capstone_docs\claude_code_prompts\T4_work\gen_report_table_yaml.py` wrote `configs/floor_tables/report_table.yaml` from the two dicts (no hand-copying).
+- Code: `env/masking.py` (`load_floor_table`, `validate_floor_table`, `PolicyTable(table=None)`), `env/environment.py` (`floor_table_path`, `floor_table` property), `experiments/harness.py` (shadow table from `env.floor_table`). New: `configs/floor_tables/report_table.yaml`, `configs/floor_tables/README.md`, `tests/test_floor_table_config.py` (23 tests). Docs: README, PROGRESS, this entry.
+- Commands: `git status` / `git switch -c` / `git grep`, generator script, `python -m pytest -q tests/test_floor_table_config.py tests/test_masking.py tests/test_environment.py tests/test_harness.py tests/test_explain.py`, `python -m pytest -rs -q`, `python -m experiments.post_submission_threshold_grid --step1-only`, explicit-path `git add` / `git commit` (no push).
+**Results:** targeted: 155 passed. Full suite: `902 passed, 1 xfailed in 74.25s (0:01:14)` (879 + 23 new; 0 failed, 0 errors; no tracked file modified by tests). Regression gate: S1 -64,648.45 MATCH, S3 -38,566.87 MATCH, ~2 s.
+**What's working:** default path byte-for-byte identical (step-by-step env equivalence on S1/S2/S3 and harness equivalence at alpha 0.0/0.6, with and without `floor_table_path: configs/floor_tables/report_table.yaml`); a raised-cell table is picked up by both the env and the harness shadow floor.
+**What's broken / incomplete:** dashboard modules still use the built-in table (documented). The prompt's example raised cell (S0, CALM -> SERVE_PQC) is non-monotone on its own, so the plumbing tests use (S0, ELEVATED) -> SERVE_PQC.
+**Blockers:** none. Nothing pushed.
+**Next session will:** fix 1a (Mosca-derived table); the author decides whether to wire the dashboard to `floor_table_path` first.
+**Hard Rules check:** `_PLACEHOLDER_FLOOR_TABLE` / `_FLOOR_TABLE_CALIBRATION` values unchanged; no existing config gained the key; reward, mask rules, ratchet, agents and scenarios untouched; no training or experiment run; only allowed files changed; `checkpoints/`, `*.pt`, `data/raw/`, `*.csv`, `scratchpad/`, `.claude/` not staged; `PROJECT_BRIEF.md` untouched.
+
+---
+
 ### [SOLO — post-submission: test suite, submission tag, fast-forward main] — 2026-12-07 — post-submission/threshold-grid → main
 
 **Session goal:** run the full test suite on the post-submission branch tip, record the result, tag the code state the submitted report describes, and fast-forward `main` to the tested commit. No code changes (report, deck and paper frozen).

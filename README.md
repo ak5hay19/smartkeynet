@@ -374,6 +374,7 @@ search), sourced from `PROGRESS.md`/`SESSION_LOG.md` and
 | `dashboard/samples/` | The committed, ready-to-open output of every driver above. |
 | `dashboard/mockups/` | The original static, fabricated-data mockups the real renderers were styled to match visually — **never a data source**, only a visual reference. |
 | `configs/default.yaml`, `configs/scenarios/*.yaml` | Scenario and hyperparameter configs — one standalone, directly-loadable file per scenario (including `s_narrative_national_backbone.yaml`, the National Backbone panel's config). |
+| `configs/floor_tables/` | Optional floor tables supplied as YAML via `floor_table_path` (default: none → built-in table). `report_table.yaml` is the submitted table, generated from `env/masking.py` and checked by tests; the folder's `README.md` has the format and validation rules. |
 | `docs/v2_gameplan.md` | The phase plan for the pcap/live-capture/validation/backbone work. |
 | `docs/smartkeynet_ieee_paper_5.tex` | A paper draft — **an older draft than the submitted paper**, last committed 2026-08-30, i.e. *before* the Phase 4b retrain; its numbers are not kept in sync with this README or with `dashboard/samples/*.json`. Treat the submitted paper, not this file, as authoritative. |
 | `PLAN.md` / `PLAN2.md` | The frozen Hard Rules (non-negotiable design constraints) and full original design spec — read these for the *why* behind any of the above. |
@@ -391,6 +392,10 @@ posture. Only one cell's *value* changed in that recalibration —
 (S3, CALM): `SERVE_PQC` → `SERVE_HYBRID` — and CNSA 2.0 itself only
 requires quantum-resistance (PQC suffices), so choosing *hybrid*
 specifically is the project's judgment, not a CNSA requirement.
+The table can now be supplied as YAML via the optional `floor_table_path` config
+key (default: none, i.e. the built-in table);
+`configs/floor_tables/report_table.yaml` is a generated copy of the submitted
+table, checked by tests.
 
 ## Scenarios (S1–S6)
 
