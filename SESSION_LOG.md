@@ -46,6 +46,21 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission fixes 2a+2b: tenant profiles, floor-derived hybrid_mandatory] — 2026-12-08 — post-submission/tenant-profiles
+
+**Session goal:** add optional, default-off named tenant profiles (`tenant_profiles_path`) and floor-derived `hybrid_mandatory` (`hybrid_mandatory_mode: from_floor`) for S1/S2/S3, and measure their effect on S1/S3 costs, regret and the Reuse-first vs DQN ranking; evaluation only, no training, report/deck/paper frozen.
+**What got done:**
+- Step 0/1: `main` = `203b785`, `post-submission/real-threat-transition` = `35c4844`, tree clean, 26 checkpoint hashes matched `docs/checkpoints_sha256.txt`; created `post-submission/tenant-profiles` from the latter.
+- Step 2 (confirmed in code before changing anything): S1/S2/S3/S5 use `random_request_generator` (`env/environment.py` line 659, tenant/class drawn independently at `request_generator.py` 448-450; graph built only for S4/S6 at 558-565); `hybrid_mandatory` is a 0.2 coin flip (`request_generator.py` 362, 309, 452) used only by the pre-screen (`environment.py` 862) and the harness discretionary-hybrid counter (`harness.py` 207-228, 544-574); `pqc_capable` is generated but unused.
+- Code (commit `4b40c2c`): `load_tenant_profiles`, `build_tenant_graph_from_profiles` (`env/request_generator.py`); optional keys read in `env/environment.py` (`reset()` uses `RequestGenerator(profile graph)`; `from_floor` skips the pre-screen and sets `hybrid_mandatory = (floor == SERVE_HYBRID)` on a copy of the request inside `_prepare_decision`, so the harness needed no change); `configs/tenant_profiles/india_sectors.yaml` + `README.md`; `tests/test_tenant_profiles.py` (48 tests).
+- Verification: pytest 965 passed, 1 xfailed (917 + 48 new); a 250-step trace hash (seed 900, Always-hybrid and Reuse-first) was identical between the pre-change `git archive HEAD` copy and the new code on S1, S2, S3, S4, S6; gates `post_submission_threshold_grid --step1-only`, `post_submission_floor_table_comparison --gate-only`, `post_submission_real_transition --gate-only` all MATCH.
+- Evaluation (commit `845f17e`, then results): `python -m experiments.post_submission_tenant_profiles --gate-only` (all MATCH, 21 s, estimated ~170 s), then the full run (151 s, exit 0). Imports T6/T7 helpers; adds a deferral spy that recomputes each deferred request's floor independently of its flag and cross-checks the count against the harness regret events. Note and logs generated from the results JSON.
+**Results:** S1 baseline Reuse-first -5,062.76 -> -1,101.50 (x0.218) and DQN -11,524.57 -> -1,384.11 (x0.120) under profiles; S3 DQN x0.130; ranking Reuse-first < DQN < Always-PQC < Threshold 0.9 < Always-hybrid unchanged in every cell; DQN/Reuse-first 2.28 -> 1.26 (S1), 2.13 -> 1.27 (S3). Only Always-hybrid defers; S3 published regret 84/187 (44.9 %, baseline) and 55/221 (24.9 %, transition_t125) from requests whose floor was below hybrid; with both changes Always-hybrid S3 regret 0.000 / 0.500 per episode (from 23.375 / 27.625). floor_violations 0 and policy_floor == table cell in all 80 cells.
+**What's working:** defaults are byte-identical to before; the published S1/S3 numbers reproduce to 2 decimals.
+**What's broken / incomplete:** the DQN was trained on the random stream and is only evaluated, not retrained, on profiles; class mix (20/30/30/20 %) and equal weights are judgments (fix 2c sweeps the mix); S2 and the pool sweep (3a) were not run; the report and paper still describe the ten-tenant graph for all scenarios (recorded as a known description error, not edited).
+**Blockers:** none. Nothing pushed.
+**Next session will:** the author decides what the description error and the profile result change in the write-up; fix 2c (class-mix sweep) with pool sweep 3a; optionally retrain the DQN on profiles.
+
 ### [SOLO — post-submission option D: real threat transitions in S1/S3] — 2026-12-08 — post-submission/real-threat-transition
 
 **Session goal:** let S1/S3 reach real threat levels by starting the real-data replay just before the benign→attack boundary (B = 2,496 of 24,640 rows), and measure posture, detection lag, floors, cost and under-protected traffic; evaluation only, report/deck/paper frozen.

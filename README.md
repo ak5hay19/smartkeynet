@@ -397,6 +397,7 @@ key (default: none, i.e. the built-in table);
 `configs/floor_tables/report_table.yaml` is a generated copy of the submitted
 table, checked by tests. A post-submission alternative table derived from Mosca's inequality
 with sourced inputs is described in `docs/post_submission_mosca_floor_table.md`.
+Two optional, default-off config keys (post-submission, 8 Dec 2026): `tenant_profiles_path` makes S1/S2/S3 draw requests from named tenants with a fixed, sourced class, and `hybrid_mandatory_mode: from_floor` derives "needs hybrid" from the request's own floor instead of a coin flip; see `configs/tenant_profiles/README.md` (which also records that S1–S3 used a per-request random stream, not the ten-tenant graph) and `docs/post_submission_tenant_profiles.md`.
 
 ## Scenarios (S1–S6)
 
