@@ -46,6 +46,22 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T17: README index, final checks, tag, fast-forward main] — 2026-12-09 — dev
+
+**Session goal:** two display-only fixes, a README index of the post-submission work, the full checks, a tag, and a fast-forward of `main` to `dev`. No training, no experiments, nothing pushed.
+**What got done:**
+- Start state verified: on `dev` at 42ae327, clean, `main` 203b785, 30 commits ahead, fast-forward possible, tag `report-submission-2026-12` present.
+- Step 0.5 (`c878937`): `experiments/live_lab_test.py` `--demo` table shows a `key served` column (CLASSICAL / PQC / HYBRID) read from the env's session state after the action (a recording subclass of `SmartKeyNetEnv` swapped in for the unchanged `run_pcap_upload_demo`), a legend line and `keys served: CLASSICAL a / PQC b / HYBRID c; hybrid pool draws d`; raises if a served tier is below the floor. One live `--demo scan` run: keys served CLASSICAL 10 / PQC 8 / HYBRID 12, hybrid pool draws 10, below-floor 0.
+- Step 0.6 (`3444966`): tie wording fix in `_final_text`; `key served` column + legend + counts on the upload/capture result page. Smoke check: dashboard started, `scratchpad/sample.pcap` POSTed to `/upload` -> 200, page has `key served`, 10 tie rows use the new wording, the 8 rows that still say "cheaper" are genuine (0.2/0.1 vs 1/1). `dashboard/samples/` not touched.
+- Step 1 (`4a60a13`): README section "Post-submission work (Dec 2026)" (task table T4-T16, optional config keys, gate commands, live demo pointer), figures copied from the linked notes.
+- Step 2: `python -m pytest -rs -q` -> **1134 passed, 1 xfailed in 82.42 s**; tree clean.
+- Step 3 gates: `post_submission_threshold_grid --step1-only` MATCH (S1 t=0.9 -64648.4475, S3 -38566.8700; 2.1 s); `eval_retrained_profiles --gate-only` all MATCH (18.7 s); `pool_pressure --gate-only` all MATCH (18.5 s); `oracle_gap --gate-only` all MATCH (19.1 s); `adaptive_attack --gate-only` all MATCH (111.3 s, 42 cells; gate a, gate b and the stream-identity check).
+- Step 5: tag `post-submission-2026-12-09`; `main` fast-forwarded from 203b785 to the dev tip (the commit that contains this entry); nothing pushed.
+**What's working:** all published numbers still reproduce; suite green; `main` == `dev`.
+**What's broken / incomplete:** nothing found. One xfailed test (pre-existing).
+**Blockers:** none.
+**Next session will:** the user pushes `main`, `dev` and the two tags (commands printed in the final reply) and checks the Actions tab for the red check on 203b785.
+
 ### [SOLO — post-submission T16: small cleanups after T1-T15] — 2026-12-08 — dev
 
 **Session goal:** close six loose ends from T5-T15 (re-analyse the saved T15 captures, record the (S2,HIGH) decision, make `pqc_capable` explicit, wire the dashboards to the active floor table / posture rule, check the benign-window scores, test the oracle's pool-coupled path); no training, no new capture, defaults unchanged.
