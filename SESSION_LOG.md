@@ -46,6 +46,21 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T11: pool-pressure sweep (fixes 3a/3b/2c)] — 2026-12-08 — dev
+
+**Session goal:** find out whether reuse-first fails when the QKD pool is genuinely scarce and whether any DQN does better; retrain under scarcity only if reuse-first fails. Report/deck/paper frozen.
+**What got done:**
+- Step 0: on `dev`, HEAD `36058b5`, `main` `203b785`, tree clean.
+- Step 2: optional `pool.mean_skr_kbps` in `env/environment.py` (validated; absent = default, nothing passed to the trace); comment in `configs/default.yaml`; `tests/test_pool_refill_config.py` (30 tests, golden values from the unmodified code). Targeted run (new file + `test_pool_sim.py` + `test_environment.py`): 103 passed.
+- Step 4/5: `experiments/post_submission_pool_pressure.py`; gate all MATCH (15.4 s); timing run 24.2 s for one S3 point x 2 settings x 6 policies -> estimate 483 s; full sweep 479.5 s (40 cells, 3,200 episodes).
+- Step 7: F (reuse-first regret + waiting + deferred, summed over both settings) = 0.000 at all 20 points -> no candidates -> **Phase B skipped**; I had drafted a retrain script and deleted it unrun and uncommitted.
+- Phase C: full suite **995 passed, 1 xfailed in 69.26s**; T9 gate and T11 gate re-run, all MATCH (both also verify every old/new checkpoint hash first); write-up `docs/post_submission_pool_pressure.md`.
+- Commits on `dev`: `8ab956b` (refill key + tests), `055d52f` (sweep script + results), plus the docs commit.
+**What's working:** published numbers reproduce with the new key absent; floor_violations 0 everywhere.
+**What's broken / incomplete:** nothing broken. The grid did not stress reuse-first (4-10 hybrid draws per episode vs far larger supply), so the question about a truly starved pool is open. The results JSON records `working_tree_clean: false` (script and results were committed right after the run).
+**Blockers:** none. Nothing pushed; `main` untouched.
+**Next session will:** optionally run a harsher grid (supply below about 1,000-2,600 bits per episode, lower `initial_fill_frac`, or higher hybrid demand), and only then consider retraining under scarcity.
+
 ### [SOLO — dev branch creation and smoke test] — 2026-12-08 — dev
 
 **Session goal:** create local branch `dev` holding all post-submission work (T4-T9), confirm nothing was lost, run the tests, check the published numbers, smoke-test the dashboard. No code changes; report/deck/paper frozen.
