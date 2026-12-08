@@ -327,7 +327,13 @@ from env.deferral_queue import DeferralQueue
 from env.forecast_provider import MovingAverageForecaster
 from env.masking import _PLACEHOLDER_FLOOR_TABLE, PolicyTable, compute_mask, load_floor_table
 from env.pool_sim import PoolSim, SyntheticSKRQBERTrace
-from env.request_generator import RequestGenerator, build_tenant_graph, random_request_generator
+from env.request_generator import (
+    RequestGenerator,
+    build_tenant_graph,
+    build_tenant_graph_from_profiles,
+    load_tenant_profiles,
+    random_request_generator,
+)
 
 
 class IllegalActionError(Exception):
@@ -511,6 +517,16 @@ class SmartKeyNetEnv(gym.Env):
         self._floor_table: dict[tuple[SensitivityClass, ThreatPosture], Action] | None = (
             load_floor_table(floor_table_path)[0] if floor_table_path is not None else None
         )
+        # Optional `hybrid_mandatory_mode` (post-submission fix 2b, 2026-12-08):
+        # "random" (default, absent) keeps the per-request coin-flip field and
+        # the pre-screen exactly as before; "from_floor" derives
+        # `hybrid_mandatory` from the request's own floor (see
+        # `_advance_to_next_decision` / `_prepare_decision`).
+        self._hybrid_mandatory_mode = config.get("hybrid_mandatory_mode", "random")
+        if self._hybrid_mandatory_mode not in ("random", "from_floor"):
+            raise ValueError(
+                f"hybrid_mandatory_mode must be 'random' or 'from_floor', got {self._hybrid_mandatory_mode!r}"
+            )
         self._seed = config.get("seed")
         self._max_steps = config.get("max_steps")
         self._load_spike_cfg = self._build_load_spike_cfg(config.get("load_spike"))
@@ -563,6 +579,22 @@ class SmartKeyNetEnv(gym.Env):
             self._tenant_graph = build_tenant_graph(
                 n_nodes=config["tenant_graph"]["n_nodes"], seed=self._migration_graph_seed
             )
+
+        # Optional named tenant profiles (post-submission fix 2a, 2026-12-08):
+        # `tenant_profiles_path` absent/None -> nothing changes (the per-request
+        # random stream is used by S1/S2/S3/S5). Set -> the profile graph is
+        # built once here and `reset()` draws requests from it with the
+        # existing `RequestGenerator`. S4 and S6 already use their own graphs
+        # and are out of scope, so they reject the key.
+        tenant_profiles_path = config.get("tenant_profiles_path")
+        self._profile_graph: nx.Graph | None = None
+        if tenant_profiles_path is not None:
+            if self._scenario in ("S4", "S6"):
+                raise ValueError(
+                    f"tenant_profiles_path is not supported under scenario {self._scenario} "
+                    "(S4 and S6 build their own tenant graph); use it with S1, S2, S3 or S5"
+                )
+            self._profile_graph = build_tenant_graph_from_profiles(load_tenant_profiles(tenant_profiles_path))
 
         # Populated fresh by reset(); typed here for clarity.
         self._pool_sim: PoolSim | None = None
@@ -655,6 +687,8 @@ class SmartKeyNetEnv(gym.Env):
             # so _advance_to_next_decision can mutate it mid-episode.
             self._request_generator = RequestGenerator(self._tenant_graph, seed=episode_seed)
             self._request_stream = iter(self._request_generator)
+        elif self._profile_graph is not None:
+            self._request_stream = iter(RequestGenerator(self._profile_graph, seed=episode_seed))
         else:
             self._request_stream = random_request_generator(seed=episode_seed, load_spike=self._load_spike_cfg)
         self._peeked_arrival = None
@@ -859,7 +893,11 @@ class SmartKeyNetEnv(gym.Env):
             # 6/7. try pending requests until one is ready for a decision
             while self._pending_requests:
                 request = self._pending_requests.popleft()
-                if request["hybrid_mandatory"] and not self._pool_sim.can_draw(self._bits_per_hybrid_draw):
+                if (
+                    self._hybrid_mandatory_mode == "random"
+                    and request["hybrid_mandatory"]
+                    and not self._pool_sim.can_draw(self._bits_per_hybrid_draw)
+                ):
                     event = self._deferral_queue.enqueue(
                         request, self._bits_per_hybrid_draw, self._step_count, self._pool_sim.fill
                     )
@@ -971,6 +1009,14 @@ class SmartKeyNetEnv(gym.Env):
         # design decision 7: exercise the sticky ratchet every decision
         self._policy_table.ratchet_up(current_posture)
         floor = self._policy_table.floor(SensitivityClass(request["sensitivity_class"]), current_posture)
+
+        if self._hybrid_mandatory_mode == "from_floor":
+            # Post-submission fix 2b: a request is hybrid-mandatory iff its own
+            # floor (class x ratcheted posture) is SERVE_HYBRID. Set on a copy so
+            # the stream's own object is untouched; the copy is what the deferral
+            # queue, `_current_request` and the harness's discretionary-hybrid
+            # counter all see.
+            request = Request(**{**request, "hybrid_mandatory": int(floor) == int(Action.SERVE_HYBRID)})
 
         pool_can_draw_hybrid = self._pool_sim.can_draw(self._bits_per_hybrid_draw)
         reuse_masked_due_to_age = session.key_age >= self._max_key_age

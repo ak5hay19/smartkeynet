@@ -171,6 +171,110 @@ def build_tenant_graph(n_nodes: int = 10, seed: int | None = None) -> nx.Graph:
     return graph
 
 
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def load_tenant_profiles(path: str | Path) -> list[dict[str, Any]]:
+    """Read and validate a named-tenant-profile YAML file (post-submission
+    fix 2a, 2026-12-08). A relative `path` is resolved against the repository
+    root. Returns the profiles in file order as dicts with the keys
+    `tenant_id`, `display_name`, `sector`, `sensitivity_class` (int),
+    `traffic_weight` (float > 0), `pqc_capable` (bool), `services` (tuple of
+    `_SERVICES` names) and `basis` (dict, passed through unvalidated).
+
+    File shape: a mapping with a `tenants:` list, each entry a mapping with
+    `id`, `display_name`, `sector`, `sensitivity_class` (e.g. `S2`),
+    `traffic_weight`, `pqc_capable`, `services` and `basis`. Ids must be
+    exactly `tenant_0 .. tenant_{n-1}` (unique, each used once). Raises
+    `ValueError` on any malformed content.
+    """
+    p = Path(path)
+    if not p.is_absolute():
+        p = _REPO_ROOT / p
+    with open(p, "r", encoding="utf-8") as f:
+        doc = yaml.safe_load(f)
+    if not isinstance(doc, dict) or not isinstance(doc.get("tenants"), list) or not doc["tenants"]:
+        raise ValueError(f"tenant profile file {p} must be a mapping with a non-empty 'tenants' list")
+
+    profiles: list[dict[str, Any]] = []
+    seen: set[str] = set()
+    for entry in doc["tenants"]:
+        if not isinstance(entry, dict):
+            raise ValueError(f"tenant profile file {p}: every tenants entry must be a mapping, got {entry!r}")
+        tenant_id = entry.get("id")
+        if not isinstance(tenant_id, str):
+            raise ValueError(f"tenant profile file {p}: tenant entry without a string 'id': {entry!r}")
+        if tenant_id in seen:
+            raise ValueError(f"tenant profile file {p}: duplicate tenant id {tenant_id!r}")
+        seen.add(tenant_id)
+
+        class_name = entry.get("sensitivity_class")
+        if not isinstance(class_name, str) or class_name not in SensitivityClass.__members__:
+            raise ValueError(
+                f"tenant profile file {p}: {tenant_id}: sensitivity_class must be one of "
+                f"{list(SensitivityClass.__members__)}, got {class_name!r}"
+            )
+
+        weight = entry.get("traffic_weight")
+        if isinstance(weight, bool) or not isinstance(weight, (int, float)) or not float(weight) > 0.0:
+            raise ValueError(f"tenant profile file {p}: {tenant_id}: traffic_weight must be a number > 0, got {weight!r}")
+
+        services = entry.get("services")
+        if not isinstance(services, list) or not services:
+            raise ValueError(f"tenant profile file {p}: {tenant_id}: services must be a non-empty list")
+        for s in services:
+            if s not in _SERVICES:
+                raise ValueError(f"tenant profile file {p}: {tenant_id}: unknown service {s!r} (allowed: {list(_SERVICES)})")
+
+        pqc_capable = entry.get("pqc_capable", True)
+        if not isinstance(pqc_capable, bool):
+            raise ValueError(f"tenant profile file {p}: {tenant_id}: pqc_capable must be a bool, got {pqc_capable!r}")
+
+        profiles.append(
+            {
+                "tenant_id": tenant_id,
+                "display_name": str(entry.get("display_name", tenant_id)),
+                "sector": str(entry.get("sector", "")),
+                "sensitivity_class": int(SensitivityClass[class_name]),
+                "traffic_weight": float(weight),
+                "pqc_capable": pqc_capable,
+                "services": tuple(str(s) for s in services),
+                "basis": entry.get("basis"),
+            }
+        )
+
+    expected = {f"tenant_{i}" for i in range(len(profiles))}
+    if seen != expected:
+        raise ValueError(
+            f"tenant profile file {p}: ids must be exactly tenant_0..tenant_{len(profiles) - 1}; "
+            f"got {sorted(seen)}"
+        )
+    return profiles
+
+
+def build_tenant_graph_from_profiles(profiles: list[dict[str, Any]]) -> nx.Graph:
+    """Build the same hub-and-spoke graph `build_tenant_graph` does, but with
+    each tenant node's attributes taken from a validated profile instead of
+    sampled: `sensitivity_class`, `traffic_rate` (= the profile's
+    `traffic_weight`), `pqc_capable`, `services`, plus a `display_name`
+    attribute (read by nothing in the environment). `RequestGenerator` reads
+    exactly the first four, unchanged."""
+    graph = nx.Graph()
+    graph.add_node(_HUB_NODE_ID, kind="hub")
+    for profile in profiles:
+        graph.add_node(
+            profile["tenant_id"],
+            kind="tenant",
+            sensitivity_class=int(profile["sensitivity_class"]),
+            traffic_rate=float(profile["traffic_weight"]),
+            pqc_capable=bool(profile["pqc_capable"]),
+            services=tuple(profile["services"]),
+            display_name=str(profile["display_name"]),
+        )
+        graph.add_edge(_HUB_NODE_ID, profile["tenant_id"])
+    return graph
+
+
 class RequestGenerator:
     """Samples a request stream from a tenant graph (PLAN.md §4
     architecture diagram: "request stream <- sampled from graph").

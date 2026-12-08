@@ -1,0 +1,127 @@
+# Named tenant profiles (post-submission fix 2a, 2026-12-08).
+# NOT part of the submitted report or paper.
+#
+# Ten tenants, ids tenant_0 .. tenant_9. Each has a FIXED sensitivity class, so a
+# "hospital" request is always S3 (unlike the per-request random stream, where the
+# tenant name and the class are drawn independently).
+#
+# Class mix: S3 20 %, S2 30 %, S1 30 %, S0 20 %.  JUDGMENT: the mix itself is a
+# judgment call (the random stream is 25 % per class); the mix sweep is fix 2c.
+# traffic_weight 1.0 for every tenant: JUDGMENT (a neutral choice, equal traffic).
+# pqc_capable: true for all. NOTE: pqc_capable is generated but not used by the
+# environment or the agents (verified 2026-12-08), so it has no effect.
+#
+# basis.kind is `source` (a cited rule or standard) or `judgment` (the author's call).
+# The sources are retention rules used as a proxy for confidentiality lifetime; they
+# are not a statement that the rule mandates a particular key tier.
+
+tenants:
+  - id: tenant_0
+    display_name: City Hospital A
+    sector: healthcare
+    sensitivity_class: S3
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [auth, export]
+    basis:
+      kind: source
+      reasoning: "MoHFW, EHR Standards for India 2016: records preserved for the lifetime of the person."
+
+  - id: tenant_1
+    display_name: Diagnostics Lab B
+    sector: healthcare
+    sensitivity_class: S3
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [ingest, export]
+    basis:
+      kind: source
+      reasoning: "MoHFW, EHR Standards for India 2016: records preserved for the lifetime of the person (same source as tenant_0)."
+
+  - id: tenant_2
+    display_name: Retail Bank C
+    sector: banking
+    sensitivity_class: S2
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [auth, billing]
+    basis:
+      kind: source
+      reasoning: "Companies Act 2013 s.128(5), 8 years; PML (Maintenance of Records) Rules 2005, 5 years after the relationship ends."
+
+  - id: tenant_3
+    display_name: Payments Firm D
+    sector: fintech
+    sensitivity_class: S2
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [billing, notify]
+    basis:
+      kind: source
+      reasoning: "Companies Act 2013 s.128(5), 8 years; PML (Maintenance of Records) Rules 2005, 5 years after the relationship ends (same sources as tenant_2)."
+
+  - id: tenant_4
+    display_name: Insurance Co E
+    sector: insurance
+    sensitivity_class: S2
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [auth, export]
+    basis:
+      kind: judgment
+      reasoning: "Regulated financial records, same retention basis as banking."
+
+  - id: tenant_5
+    display_name: E-commerce F
+    sector: retail
+    sensitivity_class: S1
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [billing, notify]
+    basis:
+      kind: source
+      reasoning: "CGST Act 2017 s.36, 72 months (proxy: a tax-record retention period)."
+
+  - id: tenant_6
+    display_name: Logistics G
+    sector: logistics
+    sensitivity_class: S1
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [ingest, notify]
+    basis:
+      kind: source
+      reasoning: "CGST Act 2017 s.36, 72 months (proxy; same source as tenant_5)."
+
+  - id: tenant_7
+    display_name: SaaS Vendor H
+    sector: software
+    sensitivity_class: S1
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [auth, ingest]
+    basis:
+      kind: source
+      reasoning: "CGST Act 2017 s.36, 72 months (proxy; same source as tenant_5)."
+
+  - id: tenant_8
+    display_name: Smart-meter Telemetry I
+    sector: IoT telemetry
+    sensitivity_class: S0
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [ingest]
+    basis:
+      kind: judgment
+      reasoning: "Public/operational telemetry with no confidentiality value after use."
+
+  - id: tenant_9
+    display_name: App Logging J
+    sector: logging
+    sensitivity_class: S0
+    traffic_weight: 1.0
+    pqc_capable: true
+    services: [ingest, export]
+    basis:
+      kind: judgment
+      reasoning: "Public/operational logs with no confidentiality value after use (same as tenant_8)."
