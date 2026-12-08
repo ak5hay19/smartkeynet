@@ -46,6 +46,21 @@
 
 ## Sessions (newest first)
 
+### [SOLO — dev branch creation and smoke test] — 2026-12-08 — dev
+
+**Session goal:** create local branch `dev` holding all post-submission work (T4-T9), confirm nothing was lost, run the tests, check the published numbers, smoke-test the dashboard. No code changes; report/deck/paper frozen.
+**What got done:**
+- [dev, 2026-12-08] Created local branch dev at 9834b76 (T9 tip, contains T1-T9); main untouched at 203b785.
+- Step 0/1: started on `post-submission/dqn-retrain-profiles`, tree clean, no `dev` existed, `main` = 203b785fddc23e95c82dff99d6e42d5578819d7a, tip = 9834b7674fb78c41181bff85a1c9a7f39c8bc96a, main is an ancestor. All 7 branches contained; `git log main..tip` = 12 commits (oldest 0969b12, newest 9834b76); `git diff --stat main tip`: 35 files changed, 339862 insertions(+), 8 deletions(-).
+- Step 2: `git branch dev post-submission/dqn-retrain-profiles` + `git switch dev` (no merge commit); HEAD = 9834b76, main still 203b785, tree clean.
+- Step 3: `python -m pytest -rs -q`: **965 passed, 1 xfailed in 78.33s (0:01:18)**; same 965 passed as after T8; no tracked file modified.
+- Step 4: regression gate `post_submission_threshold_grid --step1-only`: S1 t=0.9 -64648.4475 (published -64648.45) MATCH; S3 -38566.8700 (published -38566.87) MATCH; all_match=True, 2.2 s; tree clean.
+- Step 5: dashboard smoke test. Path -> status: `/` 200, `/v2` 200, `/classic` 200, `/upload` 200, and 200 for all 21 panel links on `/classic` (`/samples/01_first_decision.html`, `02_floor_driven_only_hybrid_clears`, `03_real_cost_tradeoff`, `budgeting_brain`, `dose_response_chart`, `living_system_01..03`, `living_system_s1_01..03`, `living_system_s1_dqn_01..03`, `living_system_s2_dqn_01..03`, `migration_wave`, `national_backbone`, `posture_validation`, `s3_comparison_table`). Upload: `scratchpad/sample.pcap` (1,459,060 bytes) POSTed raw with `X-Filename: sample.pcap` -> 200 in 2.29 s; result page (29,822 bytes) shows "Real flows extracted 31", a Decisions table with threat_score, Posture, Floor, Legal actions, Chosen and a "Why (cheapest-legal)" column, e.g. "Floor requires >= SERVE_CLASSICAL at S0 + CALM posture. SERVE_CLASSICAL was the cheapest legal action that cleared it (latency 1, energy 1)." Server log (`capstone_docs/claude_code_prompts/T10_work/server_log.txt`) = 1 line, no traceback. Server stopped; nothing listening on 8000; tree clean. `/live` not tested (needs interface permissions).
+**What's working:** `dev` = full T1-T9 state; suite green; default code path still reproduces the published S1/S3 numbers; dashboard serves every page and the upload demo runs.
+**What's broken / incomplete:** nothing found. One xfailed test (pre-existing).
+**Blockers:** none. Nothing pushed. `main` untouched until the user finishes end-to-end testing.
+**Next session will:** the user tests `dev` end to end; `main` is updated only after that.
+
 ### [SOLO — post-submission: DQN retrained on tenant profiles] — 2026-12-08 — post-submission/dqn-retrain-profiles
 
 **Session goal:** train the masked DQN on the realistic setup (named tenant profiles + `hybrid_mandatory_mode: from_floor`) and compare it with reuse-first and with the published DQN; new checkpoints only, report/deck/paper frozen.
