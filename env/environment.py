@@ -301,6 +301,7 @@ summarized here for anyone reading the code cold):
 
 from __future__ import annotations
 
+import math
 from collections import deque
 from dataclasses import dataclass
 from typing import Any, Callable, Iterator
@@ -484,6 +485,20 @@ class SmartKeyNetEnv(gym.Env):
         self._pool_capacity = float(config["pool"]["capacity_bits"])
         self._pool_initial_fill_frac = float(config["pool"]["initial_fill_frac"])
         self._bits_per_hybrid_draw = float(config["pool"]["bits_per_hybrid_draw"])
+        # Optional `pool.mean_skr_kbps` (post-submission fix 3a, 2026-12-08): the baseline
+        # refill rate. Absent -> None -> `reset()` passes nothing to SyntheticSKRQBERTrace, so
+        # its dataclass default (200.0 kbps) applies byte-for-byte as before.
+        self._pool_mean_skr_kbps: float | None = None
+        if "mean_skr_kbps" in config["pool"]:
+            raw_skr = config["pool"]["mean_skr_kbps"]
+            if (
+                isinstance(raw_skr, bool)
+                or not isinstance(raw_skr, (int, float, np.integer, np.floating))
+                or not math.isfinite(float(raw_skr))
+                or float(raw_skr) <= 0.0
+            ):
+                raise ValueError(f"pool.mean_skr_kbps must be a positive finite number, got {raw_skr!r}")
+            self._pool_mean_skr_kbps = float(raw_skr)
         self._max_key_age = float(config["key_lifetime"]["max_key_age_steps"])
         self._reward_cfg = config["reward"]
         self._use_foresight = config.get("use_foresight", "off")
@@ -652,10 +667,13 @@ class SmartKeyNetEnv(gym.Env):
         provider's window."""
         episode_seed = seed if seed is not None else self._seed
 
+        trace_kwargs = self._qkd_degradation_trace_kwargs()
+        if self._pool_mean_skr_kbps is not None:
+            trace_kwargs["mean_skr_kbps"] = self._pool_mean_skr_kbps
         trace = SyntheticSKRQBERTrace(
             n_steps=self._TRACE_N_STEPS,
             seed=episode_seed if episode_seed is not None else 0,
-            **self._qkd_degradation_trace_kwargs(),
+            **trace_kwargs,
         )
         self._pool_sim = PoolSim(
             capacity=self._pool_capacity,

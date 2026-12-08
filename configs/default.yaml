@@ -18,6 +18,10 @@ pool:
   initial_fill_frac: 0.5
   bits_per_hybrid_draw: 256  # ETSI GS QKD 014 key size (256-bit); PLAN.md §4 Datasets & Provenance:
                               # "ETSI GS QKD 014 gives key sizes (256-bit)" -- Hard Rule 4, no invented number
+  # Optional (post-submission fix 3a, 2026-12-08), deliberately NOT set here: `mean_skr_kbps: <float > 0>`
+  # sets the baseline refill rate of the synthetic SKR trace (env/pool_sim.py::SyntheticSKRQBERTrace).
+  # Absent -> the dataclass default of 200.0 kbps applies, exactly as before. One simulator step is 1 s, so
+  # refill per step = mean_skr_kbps * 1000 bits (0.256 -> one 256-bit hybrid draw per step).
 
 # --- env/masking.py (Hard Rule 2, 4, 5) ---
 key_lifetime:
