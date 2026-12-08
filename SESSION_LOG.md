@@ -46,6 +46,20 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T12: early-escalation posture rule (fix 6c)] — 2026-12-08 — dev
+
+**Session goal:** find out whether an optional, simple threat-score-to-posture rule can remove the ~3-decision gap before the posture reaches HIGH on real attack traffic, and what it costs in early/false escalation and key cost; default behaviour unchanged, evaluation only. Report/deck/paper frozen.
+**What got done:**
+- Step 0/1: on `dev`, HEAD `d5c70a5`, `main` `203b785`, tree clean. Confirmed argmax over anchors (0, 0.5, 1) = nearest anchor (boundaries 0.25 / 0.75; exact ties go to the lower posture, 1,000,001-point sweep otherwise identical); posture once per decision, forecaster once per tick (1.04-1.06 rows between decisions on average); the two argmax sites in env and harness plus the dashboard / phase4b_s6 / tenant-profiles sites listed in the note; the DQN state holds `threat_score`, `threat_forecast` and `policy_floor`, so `policy_floor` (posture-dependent) does change under a rule.
+- Step 2: `env/masking.py` `PostureRule` + validation, `env/environment.py` reads/validates `posture_rule` and resets its history per episode, `experiments/harness.py` shadow uses the same class, `configs/default.yaml` comment only; `tests/test_posture_rule.py` (63 tests, golden digests from `git archive` of `d5c70a5`). Targeted: environment 51, masking 22, harness 30, floor-table 23, attacking-provider 6, all passed.
+- Step 3-5: `experiments/post_submission_posture_rule.py`; benign-score prediction written from T7's stored traces before the sweep; `--gate-only` 202.0 s (all MATCH vs published, T7, T9); `--time-one` 23.6 s -> estimate 825 s (13.7 min); full sweep 947.5 s (15.8 min incl. the 204 s gate), 470 cells, no `--quick`.
+- Step 6/7: write-up `docs/post_submission_posture_rule.md`; full suite **1058 passed, 1 xfailed in 75.62s**; T9 and T11 `--gate-only` MATCH (hashes verified).
+- Commits on `dev`: `4bfb71b` (feature + tests), plus the eval/docs commit.
+**What's working:** published numbers reproduce with the key absent; floor_violations 0 everywhere; baseline total reward is bit-for-bit the published one under every variant.
+**What's broken / incomplete:** nothing broken. The prediction was right on which variants escalate early on benign rows but wrong on magnitude for `rise_d0.15` t125 / `high_0.30` t200 (benign row 2412, score 0.3105, was not in T7's trace). The mechanical pick (`high_0.30`) puts 49.6 % of benign transition decisions under HIGH; the eligibility rule does not see that (it only checks the all-benign baseline). I left the rule as written and said so in the note. The results JSON records `working_tree_clean: false` (the new script was untracked at run time).
+**Blockers:** none. Nothing pushed; `main` untouched.
+**Next session will:** optionally decide whether `high_0.40` / `rise_d0.30` (no benign HIGH, about two thirds of the gap closed) or none should become a documented option; wiring `PostureRule` into the dashboard modules and a held-out split for the thresholds would be separate tasks.
+
 ### [SOLO — post-submission T11: pool-pressure sweep (fixes 3a/3b/2c)] — 2026-12-08 — dev
 
 **Session goal:** find out whether reuse-first fails when the QKD pool is genuinely scarce and whether any DQN does better; retrain under scarcity only if reuse-first fails. Report/deck/paper frozen.
