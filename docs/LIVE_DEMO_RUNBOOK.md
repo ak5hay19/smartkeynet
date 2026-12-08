@@ -30,6 +30,7 @@ python -m dashboard.app          # then open http://127.0.0.1:8000/capture  (liv
 - `--check`: tshark version, the 10 interfaces, `loopback interface: 9 (Adapter for loopback traffic capture)`, `test capture OK: <bytes> bytes`.
 - `--demo benign`: about 450-520 packets, about 40-50 flows (mostly `http`). Threat score about 0.06-0.12, posture almost all **CALM** (in 4 of 6 test runs 100 %; 2 runs had ELEVATED for the first 4 decisions from ambient flows). Floors and actions vary by decision (tenant/class come from the synthetic stream).
 - `--demo scan`: about 900 packets, about 250 flows, most with service `-`. The threat score **climbs** over the scan flows (about 0.09 to 0.30-0.35), **ELEVATED** appears (10-33 % of decisions in the test runs). **HIGH did not occur in any of the 6 test runs**, so do not promise it; say the score and posture move in the right direction.
+- `key served` column (and the counts line under the table): the key tier the session actually holds after the action, read from the env's state. `REKEY_NOW` = fresh key at max(current tier, floor); `REUSE` = keep the session's existing key (only allowed if its tier >= floor). So on a `SERVE_HYBRID` floor, a `REKEY_NOW` or `REUSE` row still serves a HYBRID key.
 - Last line of each demo: posture shares, first HIGH decision (usually `None`), `below-floor decisions 0`, analysis time (about 1-3 s).
 
 ## Fallback if live capture fails on the day

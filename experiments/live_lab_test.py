@@ -51,9 +51,11 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import dashboard.upload_demo as _ud
 from dashboard.live_capture import LiveCaptureError, list_capture_interfaces, run_live_capture
 from dashboard.upload_demo import DEFAULT_MAX_DECISIONS, InvalidPcapError, UploadDemoResult, run_pcap_upload_demo
-from env.contracts import Action
+from env.contracts import Action, KeyType
+from env.environment import SmartKeyNetEnv
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 PCAP_DIR = REPO_ROOT / "scratchpad" / "live_lab"
@@ -219,9 +221,53 @@ def count_below_floor(decisions) -> int:
     return bad
 
 
-def summarise(result: UploadDemoResult) -> dict:
+class _RecordingEnv(SmartKeyNetEnv):
+    """SmartKeyNetEnv that records, after every applied action, the key tier the session actually
+    holds and how many hybrid pool draws that action made. Both are read from the env's own state
+    (`_sessions[...]`, `_hybrid_serves_accum`), not recomputed from the rule. Display only: the
+    action is applied by the unchanged parent method."""
+
+    served_log: list[dict] = []  # replaced per run by `run_pcap_upload_demo_recorded`
+
+    def _apply_action(self, action):  # noqa: ANN001
+        request = self._current_request
+        before = self._hybrid_serves_accum
+        out = super()._apply_action(action)
+        session = self._sessions[(request["tenant"], request["service"])]
+        self.served_log.append(
+            {"key_served": KeyType(session.key_type).name, "hybrid_draws": int(self._hybrid_serves_accum - before)}
+        )
+        return out
+
+
+def run_pcap_upload_demo_recorded(pcap_bytes: bytes, name: str, max_decisions: int = DEFAULT_MAX_DECISIONS):
+    """Call the UNCHANGED `run_pcap_upload_demo` with the env swapped for `_RecordingEnv`.
+    Returns (result, served) with one served-record per decision."""
+    log: list[dict] = []
+    env_cls = type("_RunEnv", (_RecordingEnv,), {"served_log": log})
+    original = _ud.SmartKeyNetEnv
+    _ud.SmartKeyNetEnv = env_cls
+    try:
+        result = run_pcap_upload_demo(pcap_bytes, name, max_decisions)
+    finally:
+        _ud.SmartKeyNetEnv = original
+    return result, log
+
+
+def count_served_below_floor(decisions, served) -> int:
+    """Decisions whose key tier actually served is below the floor (must be 0)."""
+    return sum(1 for d, sv in zip(decisions, served) if int(KeyType[sv["key_served"]]) < int(Action[d.floor]))
+
+
+def summarise(result: UploadDemoResult, served: list[dict] | None = None) -> dict:
     ds = result.decisions
     n = len(ds)
+    if served is not None:
+        if len(served) != n:
+            raise AssertionError(f"served log has {len(served)} records for {n} decisions")
+        bad = count_served_below_floor(ds, served)
+        if bad:
+            raise AssertionError(f"{bad} decision(s) served a key tier below the floor")
     scores = [float(d.threat_score) for d in ds]
     postures = [d.posture for d in ds]
     first_high = next((d.decision_num for d in ds if d.posture == "HIGH"), None)
@@ -256,9 +302,19 @@ def summarise(result: UploadDemoResult) -> dict:
                 "posture": d.posture,
                 "floor": d.floor,
                 "action": d.chosen_action,
+                **({"key_served": served[i]["key_served"], "hybrid_draws": served[i]["hybrid_draws"]} if served is not None else {}),
             }
-            for d in ds
+            for i, d in enumerate(ds)
         ],
+        **(
+            {
+                "keys_served": {t: sum(1 for x in served if x["key_served"] == t) for t in ("CLASSICAL", "PQC", "HYBRID")},
+                "hybrid_pool_draws": sum(x["hybrid_draws"] for x in served),
+                "served_below_floor_decisions": count_served_below_floor(ds, served),
+            }
+            if served is not None
+            else {}
+        ),
     }
 
 
@@ -439,7 +495,7 @@ def run_one(mode: str, run_index, interface_index: str, capture_seconds: int = C
     PCAP_DIR.mkdir(parents=True, exist_ok=True)
     pcap_path = PCAP_DIR / f"{mode}_{run_index}.pcap"
     pcap_path.write_bytes(holder["bytes"])
-    result = run_pcap_upload_demo(holder["bytes"], pcap_path.name)
+    result, served = run_pcap_upload_demo_recorded(holder["bytes"], pcap_path.name)
     analysis_seconds = time.perf_counter() - t_end
     return {
         "mode": mode,
@@ -452,16 +508,22 @@ def run_one(mode: str, run_index, interface_index: str, capture_seconds: int = C
         "http_requests_sent": counts.get("http"),
         "scan_ports_probed": counts.get("ports"),
         "analysis_seconds": analysis_seconds,
-        "summary": summarise(result),
+        "summary": summarise(result, served),
     }
 
 
 def print_demo_table(run: dict) -> None:
     s = run["summary"]
     print(f"\nlive {run['mode']} run: {s['n_packets_total']} packets, {s['n_flows']} flows, services {s['service_counts']}")
-    print(f"{'dec':>3}  {'flow service':<12} {'threat':>7}  {'posture':<9} {'floor':<15} action")
+    has_served = "keys_served" in s
+    print(f"{'dec':>3}  {'flow service':<12} {'threat':>7}  {'posture':<9} {'floor':<15} {'action':<15}" + (" key served" if has_served else ""))
     for r in s["decision_trace"]:
-        print(f"{r['decision']:>3}  {r['flow_service']:<12} {r['threat_score']:>7.3f}  {r['posture']:<9} {r['floor']:<15} {r['action']}")
+        line = f"{r['decision']:>3}  {r['flow_service']:<12} {r['threat_score']:>7.3f}  {r['posture']:<9} {r['floor']:<15} {r['action']:<15}"
+        print(line + (f" {r['key_served']}" if has_served else ""))
+    if has_served:
+        print("REKEY_NOW = fresh key at max(current tier, floor); REUSE = keep the session's existing key (only allowed if its tier >= floor)")
+        ks = s["keys_served"]
+        print(f"keys served: CLASSICAL {ks['CLASSICAL']} / PQC {ks['PQC']} / HYBRID {ks['HYBRID']}; hybrid pool draws {s['hybrid_pool_draws']}")
     sh = s["posture_shares"]
     print(
         f"\nposture CALM {sh['CALM']:.0%} / ELEVATED {sh['ELEVATED']:.0%} / HIGH {sh['HIGH']:.0%}; "

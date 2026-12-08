@@ -122,3 +122,42 @@ def test_benign_traffic_gets_responses_from_local_server():
         assert lab.benign_traffic(port, 1.0, rate_per_s=20.0, seed=1) >= 3
     finally:
         lab.stop_local_server(server)
+
+
+# --- T17 Step 0.5: `key served` column (display only; no live capture) ---
+
+
+def _served(tier, draws=0):
+    return {"key_served": tier, "hybrid_draws": draws}
+
+
+def test_key_served_hybrid_for_rekey_now_and_reuse_on_hybrid_floor(capsys):
+    rows = [
+        _row(1, 0.9, "HIGH", "SERVE_HYBRID", "REKEY_NOW", legal=("SERVE_HYBRID", "REKEY_NOW")),
+        _row(2, 0.9, "HIGH", "SERVE_HYBRID", "REUSE", legal=("REUSE", "SERVE_HYBRID")),
+        _row(3, 0.1, "CALM", "SERVE_CLASSICAL", "SERVE_PQC"),
+    ]
+    s = lab.summarise(_result(rows), [_served("HYBRID", 1), _served("HYBRID", 0), _served("PQC")])
+    assert [r["key_served"] for r in s["decision_trace"]] == ["HYBRID", "HYBRID", "PQC"]
+    assert s["keys_served"] == {"CLASSICAL": 0, "PQC": 1, "HYBRID": 2}
+    assert s["hybrid_pool_draws"] == 1 and s["served_below_floor_decisions"] == 0
+    lab.print_demo_table({"mode": "scan", "summary": s, "analysis_seconds": 1.0})
+    out = capsys.readouterr().out
+    assert "key served" in out
+    assert "REKEY_NOW = fresh key at max(current tier, floor); REUSE = keep the session's existing key (only allowed if its tier >= floor)" in out
+    assert "keys served: CLASSICAL 0 / PQC 1 / HYBRID 2; hybrid pool draws 1" in out
+    lines = [ln for ln in out.splitlines() if ln.strip().startswith(("1 ", "2 "))]
+    assert all(ln.rstrip().endswith("HYBRID") for ln in lines)
+
+
+def test_served_below_floor_is_asserted():
+    rows = [_row(1, 0.9, "HIGH", "SERVE_HYBRID", "REKEY_NOW", legal=("REKEY_NOW",))]
+    with pytest.raises(AssertionError):
+        lab.summarise(_result(rows), [_served("PQC")])
+    with pytest.raises(AssertionError):
+        lab.summarise(_result(rows), [])  # length mismatch
+
+
+def test_summarise_without_served_is_unchanged():
+    s = lab.summarise(_result([_row(1, 0.1, "CALM", "SERVE_PQC", "SERVE_PQC")]))
+    assert "keys_served" not in s and "key_served" not in s["decision_trace"][0]
