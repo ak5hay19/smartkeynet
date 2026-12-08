@@ -121,3 +121,13 @@ floor_table_path: configs/floor_tables/mosca_table.yaml
 ```
 
 Regenerate (after editing `configs/floor_tables/mosca_parameters.yaml`) with `python -m experiments.derive_mosca_floor_table --overwrite`. No existing config uses the key, so default behaviour is unchanged.
+
+## 7. Addendum (8 December 2026, post-submission): decision on the (S2, HIGH) difference
+
+**Post-submission note. Not in the submitted report or paper.**
+
+The derived table and the submitted report table differ in exactly one cell, (S2, HIGH): `SERVE_PQC` here, `SERVE_HYBRID` in the report table (section 4 shows the difference persists in every one-at-a-time variation that keeps x_S2 < H).
+
+**Decision (*judgement*, made by the project): keep the report table.** Under an active, detected threat the hybrid tier adds a key component (QKD) that does not depend on the post-quantum algorithm's security, so the stricter cell is a deliberate defence-in-depth choice. Mosca's inequality only covers the harvest-now-decrypt-later timeline (how long the data must stay secret against a future quantum computer); it does not cover an attack happening now.
+
+Consequence: the derived table stays an alternative for comparison (`configs/floor_tables/mosca_table.yaml`, evaluated in `docs/post_submission_floor_table_comparison.md`) and is not adopted as the project's table. The (S1, CALM) boundary noted in section 4 is unchanged: both tables give `SERVE_CLASSICAL` there, and that depends on the strict `>`. No code or YAML value changed. The same decision is recorded in `configs/floor_tables/README.md`.

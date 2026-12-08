@@ -47,6 +47,24 @@ the same floor the agent faces.
 4. `basis` covers exactly the same 12 cells and each `kind` is `citation`, `judgment` or
    `citation_with_judgment`.
 
+## Known differences from the Mosca-derived table
+
+Between `report_table.yaml` (the submitted table) and `mosca_table.yaml` (derived from
+Mosca's inequality, fix 1a) exactly one cell differs: **(S2, HIGH)**, which is
+`SERVE_HYBRID` in the report table and `SERVE_PQC` in the Mosca-derived table.
+Decision (*judgement*, project decision of 2026-12-08, post-submission): **keep the report
+table's `SERVE_HYBRID`.** Under an active, detected threat the hybrid tier adds a key
+component (QKD) whose security does not depend on the post-quantum algorithm, so the
+stricter cell is a deliberate defence-in-depth choice. Mosca's inequality (x + y > z) only
+models the harvest-now-decrypt-later timeline, i.e. how long the data must stay secret
+against a future quantum computer; it says nothing about an attack that is happening now.
+No YAML value or code changed because of this decision.
+
+Boundary note: **(S1, CALM)** sits exactly on a Mosca boundary under the default inputs
+(x + y = 6 + 9 = 15 = z). The strict `>` makes it `SERVE_CLASSICAL`; a non-strict rule
+would make it `SERVE_PQC`. Both tables give `SERVE_CLASSICAL` there today, so the cells
+agree, but the agreement depends on that tie-break.
+
 ## Limitation
 
 **The dashboard modules (`dashboard/explain.py`, `dashboard/render_migration_wave.py`) still
