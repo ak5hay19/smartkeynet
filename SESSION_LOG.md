@@ -46,6 +46,19 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T13: hindsight oracle (fix 4a)] — 2026-12-08 — dev
+
+**Session goal:** measure every policy against the best possible safe plan for each evaluation episode (per-session exact DP with perfect foresight, replay-verified), so "reuse-first is good" has an absolute reference; evaluation only, report/deck/paper frozen.
+**What got done:**
+- Step 0/1: on `dev`, HEAD `73577b4`, `main` `203b785`, tree clean. Read env/environment.py (cost at 1198-1255, `_resulting_key_type` 1175-1196, aging 895-898, cold start 1018-1021, deferral paths 925-938 / 1131-1137), masking.py `compute_mask`, both forecasters. Freshness is computed after the age reset. The threat score does not read the action-dependent `pool_fill` / `hybrid_serves` (EWMA: only `threat_features`; replay: only the row buffer). Seed-900 pre-check over all 12 cells: floors and ticks identical for reuse-first and always-PQC; always-hybrid identical wherever it did not defer (S3 published defers). No STOP.
+- Step 2: `experiments/oracle.py` (record_episode, solve_session, solve_episode, ScriptedPolicy, decision_cost, episode_components, verify_state_model); `tests/test_oracle.py` 14 tests, all pass (one uses the real replay forecaster).
+- Step 3-5: `experiments/post_submission_oracle_gap.py`; `--gate-only` 18.7 s (all MATCH); `--time-one` 56.4 s for 4 cells, estimate 188 s; full run 155.5 s (12 cells, 960 policy episodes + 96 oracle replays); sanity stop, exogeneity stop and component-sum checks never fired; pooled means equal T9's JSON in 72 of 72 cell x policy pairs.
+- Step 6/7: `docs/post_submission_oracle_gap.md`; full suite **1072 passed, 1 xfailed in 72.90s**; T9 and T11 `--gate-only` MATCH (hashes verified).
+**What's working:** replay = DP prediction in 96 of 96 oracle episodes (0 pool-coupled, floor_violations 0); 932 of 932 no-deferral episodes share the reference's request / floor / tick / load sequence. Reuse-first is 0.00-1.22 % above the oracle in all 12 cells; the DQNs are up to 133.86 % above it.
+**What's broken / incomplete:** nothing broken. The percentage gap is diluted by the QKD-bit cost every safe plan pays (absolute gaps are in the note). The results JSON records `working_tree_clean: false` (new scripts untracked at run time). The pool was never short for the oracle in this grid, so the pool-coupled path (fallback replay) is implemented but was not exercised in the run.
+**Blockers:** none. Nothing pushed; `main` untouched.
+**Next session will:** optionally rerun the oracle on T11's scarce-pool grid (where the pool-coupled path would matter) or on S2; any reward-weight sensitivity would be a separate task.
+
 ### [SOLO — post-submission T12: early-escalation posture rule (fix 6c)] — 2026-12-08 — dev
 
 **Session goal:** find out whether an optional, simple threat-score-to-posture rule can remove the ~3-decision gap before the posture reaches HIGH on real attack traffic, and what it costs in early/false escalation and key cost; default behaviour unchanged, evaluation only. Report/deck/paper frozen.
