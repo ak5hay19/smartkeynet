@@ -237,3 +237,40 @@ def test_resolve_key_type_matches_the_documented_env_rule() -> None:
     assert O.resolve_key_type(int(Action.REKEY_NOW), int(KeyType.CLASSICAL), int(Action.SERVE_HYBRID)) == int(KeyType.HYBRID)
     assert O.resolve_key_type(int(Action.SERVE_CLASSICAL), int(KeyType.HYBRID), int(Action.SERVE_CLASSICAL)) == int(KeyType.CLASSICAL)
     assert O.resolve_key_type(int(Action.REUSE), int(KeyType.PQC), int(Action.SERVE_CLASSICAL)) == int(KeyType.PQC)
+
+
+# ---------------------------------------------------------------------------
+# Pool-coupled path (T16 item 5). The marking lives in `run_oracle_episode` of experiments/post_submission_oracle_gap.py
+# (T13); it had never fired on the real runs, so it was untested.
+# ---------------------------------------------------------------------------
+
+
+def test_run_oracle_episode_marks_a_pool_coupled_episode_and_records_a_replay_reward() -> None:
+    import copy
+
+    from experiments.post_submission_oracle_gap import run_oracle_episode
+
+    cfg = {**_s1_config(), "max_steps": 60}
+    p = O.CostParams.from_config(cfg)
+    res_rf, rf_recs = O.record_episode(ReuseFirstPolicy(), "S1", cfg, 900)
+    assert res_rf.episode_metrics.regret_events == 0  # the planning (reference) episode has no deferral
+    ref_sig = O.exogenous_signature(rf_recs)
+
+    # same episode, nothing coupled: the default pool covers the plan, the replay equals the DP prediction
+    ep_ok, _ = run_oracle_episode("S1", cfg, 900, None, p, rf_recs, ref_sig, "default pool")
+    assert ep_ok["pool_coupled"] is False and ep_ok["replay_problems"] == []
+    assert ep_ok["replay_reward"] == pytest.approx(ep_ok["predicted_reward"], abs=1e-6)
+
+    # replay on a pool far too small for the planned hybrid draws (the DP ignores pool shortage by design)
+    tiny = copy.deepcopy(cfg)
+    tiny["pool"]["capacity_bits"] = 100
+    ep, recs = run_oracle_episode("S1", tiny, 900, None, p, rf_recs, ref_sig, "tiny pool")
+    assert ep["pool_coupled"] is True
+    assert ep["replay_problems"], "the replay should have left the plan (deferral changes the request order)"
+    assert ep["regret_events"] > 0
+    assert ep["replay_reward"] == pytest.approx(ep["reward"])  # recorded, finite, and the episode's own reward
+    assert np.isfinite(ep["replay_reward"])
+    assert ep["replay_reward"] < ep["predicted_reward"]  # the DP value is only an upper bound here
+    assert ep["floor_violations"] == 0
+    assert ep["exo_checked"] is None or ep["exo_checked"] is False  # exogeneity is not checked for a coupled episode
+    assert len(recs) == ep["n_decisions"]
