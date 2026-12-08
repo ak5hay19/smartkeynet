@@ -653,6 +653,24 @@ class SmartKeyNetEnv(gym.Env):
         self._current_floor: Action | None = None
         self._current_reuse_masked_due_to_age = False
         self._current_mask: ActionMask | None = None
+        # Display-only record of the latest decision's posture (T16): written in
+        # `_prepare_decision`, read by dashboards; nothing in the environment reads it.
+        self._last_posture: ThreatPosture = ThreatPosture.CALM
+        self._last_floor_posture: ThreatPosture = ThreatPosture.CALM
+
+    @property
+    def last_posture(self) -> ThreatPosture:
+        """The posture the configured rule (argmax by default, or `posture_rule`) gave for the
+        latest prepared decision -- the *instantaneous* posture, before the ratchet. Read-only,
+        display only; reading it never calls the (stateful) `PostureRule` again."""
+        return self._last_posture
+
+    @property
+    def last_floor_posture(self) -> ThreatPosture:
+        """The posture the latest decision's floor was actually resolved against:
+        `max(last_posture, ratchet)` (the *ratcheted* posture). Can be higher than
+        `last_posture` after an earlier ELEVATED/HIGH. Read-only, display only."""
+        return self._last_floor_posture
 
     @property
     def posture_rule_config(self) -> dict[str, Any] | None:
@@ -1040,6 +1058,8 @@ class SmartKeyNetEnv(gym.Env):
         # design decision 7: exercise the sticky ratchet every decision
         self._policy_table.ratchet_up(current_posture)
         floor = self._policy_table.floor(SensitivityClass(request["sensitivity_class"]), current_posture)
+        self._last_posture = current_posture  # display-only record (T16)
+        self._last_floor_posture = ThreatPosture(max(int(current_posture), int(self._policy_table.ratcheted_posture)))
 
         if self._hybrid_mandatory_mode == "from_floor":
             # Post-submission fix 2b: a request is hybrid-mandatory iff its own

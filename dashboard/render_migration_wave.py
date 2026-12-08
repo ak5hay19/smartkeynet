@@ -72,6 +72,9 @@ class FloorObservation:
     posture: ThreatPosture
     floor: Action
     served_tier: KeyType
+    # T16 (display only): the posture the floor was resolved against, `max(posture, ratchet)`.
+    # `posture` above stays the instantaneous posture. `None` -> not recorded / not shown.
+    floor_posture: ThreatPosture | None = None
 
 
 @dataclass(frozen=True)
@@ -117,11 +120,25 @@ class MigrationWaveData:
 # ---------------------------------------------------------------------------
 
 
-def _calm_floor(sensitivity_class: SensitivityClass) -> Action:
+def _calm_floor(
+    sensitivity_class: SensitivityClass,
+    floor_table: dict[tuple[SensitivityClass, ThreatPosture], Action] | None = None,
+) -> Action:
     """The real floor this class would get at CALM posture -- looked up
-    directly off the same real `_PLACEHOLDER_FLOOR_TABLE` `env/masking.py`
-    itself uses, never a second, hand-copied table."""
-    return _PLACEHOLDER_FLOOR_TABLE[(sensitivity_class, ThreatPosture.CALM)]
+    directly off the same real floor table `env/masking.py` itself uses
+    (default: the built-in `_PLACEHOLDER_FLOOR_TABLE`; pass the env's
+    `floor_table` when the episode ran under a configured table), never a
+    second, hand-copied table."""
+    table = _PLACEHOLDER_FLOOR_TABLE if floor_table is None else floor_table
+    return table[(sensitivity_class, ThreatPosture.CALM)]
+
+
+def floor_posture_suffix(obs: FloorObservation) -> str:
+    """T16, display only: `" &middot; floor set at X"` when the floor was resolved against a
+    ratcheted posture different from the instantaneous posture shown next to it, else `""`."""
+    if obs.floor_posture is not None and obs.floor_posture != obs.posture:
+        return f" &middot; floor set at {_e(obs.floor_posture.name)} (ratcheted)"
+    return ""
 
 
 def attribute_floor_change(
@@ -131,6 +148,7 @@ def attribute_floor_change(
     new_sensitivity_class: SensitivityClass,
     before: FloorObservation | None,
     after: FloorObservation | None,
+    floor_table: dict[tuple[SensitivityClass, ThreatPosture], Action] | None = None,
 ) -> tuple[str, str]:
     """Decide -- honestly, from real observations only -- what actually
     caused (or didn't cause) an observed floor change around one
@@ -202,7 +220,7 @@ def attribute_floor_change(
             "of the real floor table already agreed at this posture level before the migration fired.",
         )
 
-    calm_before = _calm_floor(old_sensitivity_class)
+    calm_before = _calm_floor(old_sensitivity_class, floor_table)
     already_elevated_note = ""
     if int(before.floor) > int(calm_before):
         already_elevated_note = (
@@ -326,7 +344,7 @@ def _obs_stat_html(label: str, obs: FloorObservation | None) -> str:
         f'<div class="floor-stat"><div class="k">{_e(label)}</div>'
         f'<div class="v" style="color:{color}">{_e(obs.floor.name)}</div>'
         f'<div class="meta">t={obs.step} &middot; {_e(obs.sensitivity_class.name)}+{_e(obs.posture.name)} '
-        f"&middot; served {_e(obs.served_tier.name)}</div></div>"
+        f"&middot; served {_e(obs.served_tier.name)}{floor_posture_suffix(obs)}</div></div>"
     )
 
 

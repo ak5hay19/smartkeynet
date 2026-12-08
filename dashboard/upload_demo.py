@@ -137,6 +137,9 @@ class DecisionRow:
     legal_actions: tuple[str, ...]
     chosen_action: str
     final_text: str
+    # T16 (display only): the posture the floor was resolved against, `max(posture, ratchet)`.
+    # `posture` above stays the instantaneous posture. Empty string -> not recorded.
+    floor_posture: str = ""
 
 
 @dataclass(frozen=True)
@@ -249,6 +252,7 @@ def run_pcap_upload_demo(
                     legal_actions=tuple(e.action.name for e in trace.mask if e.legal),
                     chosen_action=trace.chosen_action.name,
                     final_text=trace.final_text,
+                    floor_posture=trace.ratcheted_posture.name if trace.ratcheted_posture is not None else "",
                 )
             )
             state, _reward, _terminated, truncated, info = env.step(chosen)

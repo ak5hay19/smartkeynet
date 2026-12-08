@@ -261,6 +261,17 @@ def render_capture_unavailable_html(message: str) -> str:
 </html>"""
 
 
+def _floor_posture_note(row: DecisionRow) -> str:
+    """T16, display only: when the floor was resolved against a ratcheted posture different from
+    the instantaneous posture shown, say so (empty string otherwise, so default rows are unchanged)."""
+    if row.floor_posture and row.floor_posture != row.posture:
+        return (
+            '<div style="color:var(--text-faint);font-size:11px;">'
+            f"floor set at {html.escape(row.floor_posture)} (ratcheted)</div>"
+        )
+    return ""
+
+
 def _decision_row_html(row: DecisionRow) -> str:
     legal_html = "".join(f'<span class="legal-chip">{html.escape(a)}</span>' for a in row.legal_actions)
     return f"""<tr>
@@ -268,7 +279,7 @@ def _decision_row_html(row: DecisionRow) -> str:
 <td>{html.escape(row.demo_tenant)}<div style="color:var(--text-faint);font-size:11px;">{html.escape(row.demo_service)} &middot; {html.escape(row.demo_sensitivity_class)}</div></td>
 <td class="mono">#{row.pcap_flow_index}<div style="color:var(--text-faint);font-size:11px;">{html.escape(row.pcap_flow_proto)} / {html.escape(row.pcap_flow_service)}</div></td>
 <td class="mono">{row.threat_score:.4f}</td>
-<td>{html.escape(row.posture)}</td>
+<td>{html.escape(row.posture)}{_floor_posture_note(row)}</td>
 <td>{html.escape(row.floor)}</td>
 <td>{legal_html}</td>
 <td class="tier-{html.escape(row.chosen_action.replace('SERVE_', '').split('_')[0])} chosen">{html.escape(row.chosen_action)}</td>

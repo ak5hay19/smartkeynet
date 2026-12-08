@@ -311,11 +311,9 @@ def collect_real_episode(
         served_tier = env._resulting_key_type(action, session, floor)
         assert served_tier is not None  # a legal action always resolves to a real tier
 
-        if env._forecaster is None:
-            posture = ThreatPosture.CALM
-        else:
-            probs = env._forecaster.get_threat_forecast().posture_probs
-            posture = ThreatPosture(int(np.argmax(probs)))
+        # T16: the posture the env's configured rule produced for this decision (argmax by default,
+        # identical to the previous `argmax(posture_probs)`).
+        posture = ThreatPosture.CALM if env._forecaster is None else env.last_posture
 
         decisions.append(
             RecentDecisionView(

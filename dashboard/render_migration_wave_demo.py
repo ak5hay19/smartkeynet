@@ -142,6 +142,7 @@ class _RawDecision:
     posture: ThreatPosture
     floor: Action
     served_tier: Any
+    floor_posture: ThreatPosture | None = None  # T16, display only: max(posture, ratchet)
 
 
 def _load_masked_policy(
@@ -216,11 +217,10 @@ def _run_real_episode(
         served_tier = env._resulting_key_type(action, session, floor)
         assert served_tier is not None  # a legal action always resolves to a real tier
 
-        if env._forecaster is None:
-            posture = ThreatPosture.CALM
-        else:
-            probs = env._forecaster.get_threat_forecast().posture_probs
-            posture = ThreatPosture(int(np.argmax(probs)))
+        # T16: the posture the env's configured rule produced for this decision (argmax by default,
+        # identical to the previous `argmax(posture_probs)`), plus the ratcheted posture the floor used.
+        posture = ThreatPosture.CALM if env._forecaster is None else env.last_posture
+        floor_posture = env.last_floor_posture
 
         decisions.append(
             _RawDecision(
@@ -231,6 +231,7 @@ def _run_real_episode(
                 posture=posture,
                 floor=floor,
                 served_tier=served_tier,
+                floor_posture=floor_posture,
             )
         )
         trajectory.append(PoolTrajectoryPoint(step=env._step_count, pool_fill=float(state["pool_fill"])))
@@ -249,6 +250,7 @@ def _to_floor_observation(d: _RawDecision) -> FloorObservation:
         posture=d.posture,
         floor=d.floor,
         served_tier=d.served_tier,
+        floor_posture=d.floor_posture,
     )
 
 

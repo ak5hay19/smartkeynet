@@ -107,6 +107,11 @@ class DecisionTrace:
     chosen_action: Action
     final_text: str
 
+    # T16 (display only, added after every earlier field): the posture the floor was actually
+    # resolved against, `max(instantaneous posture, ratchet)`. `resolved_posture` above stays the
+    # instantaneous posture (unchanged). `None` when the caller did not supply it.
+    ratcheted_posture: ThreatPosture | None = None
+
 
 def _key_type_from_onehot(key_type_onehot: Sequence[float]) -> KeyType | None:
     for key_type in KeyType:
@@ -264,6 +269,9 @@ def explain_decision(
     pool_can_draw: bool,
     key_type_onehot: Sequence[float],
     chosen_action: Action,
+    floor_table: dict[tuple[SensitivityClass, ThreatPosture], Action] | None = None,
+    resolved_posture: ThreatPosture | None = None,
+    ratcheted_posture: ThreatPosture | None = None,
 ) -> DecisionTrace:
     """Assemble one decision's six-step trace from real computed values.
 
@@ -287,16 +295,32 @@ def explain_decision(
     - `chosen_action`: the action the policy actually picked; must be
       legal under this decision's mask (raises `ValueError` otherwise,
       same philosophy as `SmartKeyNetEnv.step`'s `IllegalActionError`).
+
+    Optional (T16; every default reproduces the previous behaviour exactly):
+
+    - `floor_table`: the floor table to show in step 3. `None` -> the
+      built-in `_PLACEHOLDER_FLOOR_TABLE`. `explain_decision_from_env`
+      passes the env's active table (`env.floor_table`).
+    - `resolved_posture`: the posture to show in step 2. `None` ->
+      `argmax(posture_probs)` (CALM when there is no forecaster). The env
+      version passes the posture the env's configured rule actually
+      produced (`env.last_posture`), so a `posture_rule` is respected
+      without calling the stateful rule a second time.
+    - `ratcheted_posture`: the posture the floor was resolved against
+      (`max(instantaneous, ratchet)`), stored on the trace for display;
+      `None` -> not shown.
     """
     sensitivity_class = SensitivityClass(request["sensitivity_class"])
     current_key_type = _key_type_from_onehot(key_type_onehot)
 
     if posture_probs is None:
-        resolved_posture = ThreatPosture.CALM
         probs_dict: dict[str, float] | None = None
+        if resolved_posture is None:
+            resolved_posture = ThreatPosture.CALM
     else:
         probs_list = [float(p) for p in posture_probs]
-        resolved_posture = ThreatPosture(int(np.argmax(probs_list)))
+        if resolved_posture is None:
+            resolved_posture = ThreatPosture(int(np.argmax(probs_list)))
         probs_dict = {ThreatPosture(i).name: probs_list[i] for i in range(len(probs_list))}
 
     mask_entries = _mask_entries(
@@ -322,12 +346,13 @@ def explain_decision(
         sensitivity_class=sensitivity_class,
         floor_cell=(sensitivity_class, resolved_posture),
         floor=floor,
-        floor_table=dict(_PLACEHOLDER_FLOOR_TABLE),
+        floor_table=dict(_PLACEHOLDER_FLOOR_TABLE if floor_table is None else floor_table),
         mask=mask_entries,
         costs=cost_entries,
         cost_note=cost_note,
         chosen_action=chosen_action,
         final_text=final_text,
+        ratcheted_posture=ratcheted_posture,
     )
 
 
@@ -384,4 +409,7 @@ def explain_decision_from_env(env: "SmartKeyNetEnv", state: StateDict, chosen_ac
         pool_can_draw=pool_can_draw,
         key_type_onehot=state["key_type_onehot"],
         chosen_action=chosen_action,
+        floor_table=env.floor_table,
+        resolved_posture=None if env._forecaster is None else env.last_posture,
+        ratcheted_posture=env.last_floor_posture,
     )

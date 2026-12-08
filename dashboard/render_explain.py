@@ -124,6 +124,14 @@ def _render_step3_floor(trace: DecisionTrace) -> str:
             <span class="k">{_e(cell_sens.name)} + {_e(cell_posture.name)}</span>
             <span class="v">floor = {_e(trace.floor.name)}</span>
           </div>"""
+    if trace.ratcheted_posture is not None and trace.ratcheted_posture != trace.resolved_posture:
+        # T16, display only: the floor above was resolved against the RATCHETED posture, which is
+        # higher than the instantaneous posture shown in step 2. Shown only when the two differ.
+        result += (
+            '\n          <div class="floor-posture-note" style="margin-top:6px;font-size:12px;color:var(--text-dim);">'
+            f"posture now: {_e(trace.resolved_posture.name)} &middot; "
+            f"floor set at: {_e(trace.ratcheted_posture.name)} (ratcheted)</div>"
+        )
 
     return f"""
       <div class="trace-step">

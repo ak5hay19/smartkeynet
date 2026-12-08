@@ -41,6 +41,7 @@ from dashboard.render_migration_wave import (
     FloorObservation,
     MigrationEventView,
     PoolTrajectoryPoint,
+    floor_posture_suffix,
 )
 from env.contracts import Action, SensitivityClass
 
@@ -199,7 +200,7 @@ def _obs_stat(label: str, obs: FloorObservation | None) -> str:
         f'<div class="floor-stat"><div class="k">{_e(label)}</div>'
         f'<div class="v" style="color:{_TIER_COLOR[obs.floor]}">{_e(obs.floor.name)}</div>'
         f'<div class="meta">t={obs.step} &middot; {_e(obs.sensitivity_class.name)}+{_e(obs.posture.name)} '
-        f"&middot; served {_e(obs.served_tier.name)}</div></div>"
+        f"&middot; served {_e(obs.served_tier.name)}{floor_posture_suffix(obs)}</div></div>"
     )
 
 

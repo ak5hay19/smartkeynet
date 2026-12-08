@@ -432,6 +432,12 @@ class PolicyTable:
         effective_posture = ThreatPosture(max(int(threat_posture), int(self._ratcheted_posture)))
         return self._table[(effective_class, effective_posture)]
 
+    @property
+    def ratcheted_posture(self) -> ThreatPosture:
+        """The sticky ratcheted posture (read-only; T16, display only). `floor()` resolves
+        against `max(passed-in posture, ratcheted_posture)`."""
+        return self._ratcheted_posture
+
     def ratchet_up(self, threat_posture: ThreatPosture) -> None:
         """Apply a threat-driven floor increase.
 

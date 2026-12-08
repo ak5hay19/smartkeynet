@@ -65,8 +65,20 @@ Boundary note: **(S1, CALM)** sits exactly on a Mosca boundary under the default
 would make it `SERVE_PQC`. Both tables give `SERVE_CLASSICAL` there today, so the cells
 agree, but the agreement depends on that tie-break.
 
+## Dashboard wiring (T16, 2026-12-08)
+
+`dashboard/explain.py` (and so the Explain Decision panel, the upload demo and the posture-validation
+driver that call `explain_decision_from_env`) and `dashboard/render_migration_wave*.py` /
+`render_national_backbone*.py` now take the floor table and the posture from the environment
+(`env.floor_table`, `env.last_posture`), so a run with `floor_table_path` or `posture_rule` set shows the
+floor and posture it actually used. With neither key set the output is unchanged. Panels already saved in
+`dashboard/samples/` were not re-rendered.
+
 ## Limitation
 
-**The dashboard modules (`dashboard/explain.py`, `dashboard/render_migration_wave.py`) still
-read the built-in default table; panels rendered with a different table would show the wrong
-floor until they are wired too.**
+Still reading instantaneous posture or the built-in table: `dashboard/render_posture_validation_demo.py`
+buckets decisions by the instantaneous posture (a published validation, left as is);
+`attribute_floor_change` still decides "posture confound" by comparing instantaneous postures; the
+`final_text` sentence of a trace still says "at <class> + <instantaneous posture>". Where a floor is shown
+next to a posture and the ratchet made the floor higher than that posture implies, the panels now add a
+separate "floor set at <ratcheted posture>" label.
