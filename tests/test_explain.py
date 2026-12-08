@@ -490,3 +490,39 @@ def test_explain_decision_from_env_with_ewma_forecaster_has_real_posture_probs()
     assert trace.posture_probs is not None
     assert abs(sum(trace.posture_probs.values()) - 1.0) < 1e-6
     assert trace.threat_source == "MovingAverageForecaster"
+
+
+# ---------------------------------------------------------------------------
+# T17 Step 0.6: a cost tie is never called "cheaper"
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "floor,chosen",
+    [(Action.SERVE_HYBRID, Action.REKEY_NOW), (Action.SERVE_PQC, Action.REKEY_NOW)],
+)
+def test_final_text_tie_is_not_called_cheaper(floor, chosen):
+    trace = explain_decision(**_default_kwargs(floor=floor, key_age=MAX_KEY_AGE, key_type_onehot=_COLD_START_ONEHOT, chosen_action=chosen)
+    )
+    serve = Action(int(floor))
+    legal = {e.action for e in trace.mask if e.legal}
+    assert {serve, chosen} <= legal  # both legal, and (cold start) both resolve to the floor's tier
+    assert "cheaper" not in trace.final_text
+    assert f"{chosen.name} and {serve.name} cost the same here" in trace.final_text
+    assert "give the same key tier" in trace.final_text
+    assert f"the policy picked {chosen.name}." in trace.final_text
+
+
+def test_final_text_strict_difference_keeps_cheaper():
+    # REUSE (0.2 / 0.1) is legal but SERVE_CLASSICAL (1 / 1) is chosen: genuinely cheaper.
+    trace = explain_decision(
+        **_default_kwargs(
+            floor=Action.SERVE_CLASSICAL,
+            key_age=0.0,
+            key_type_onehot=_onehot(KeyType.CLASSICAL),
+            chosen_action=Action.SERVE_CLASSICAL,
+        )
+    )
+    assert "REUSE" in {e.action.name for e in trace.mask if e.legal}
+    assert "REUSE was legal and cheaper" in trace.final_text
+    assert "cost the same" not in trace.final_text

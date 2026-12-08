@@ -170,3 +170,43 @@ def test_demo_tenant_caveat_text_constant_appears_verbatim_in_the_rendered_resul
     assert "independent synthetic policy stream" in DEMO_TENANT_CAVEAT_TEXT
     assert "independent synthetic policy stream" in text
     assert "Demo tenant note" in text
+
+
+# --- T17 Step 0.6: `key served` on the result page ---
+
+
+def _row_served(num: int, floor: str, action: str, served: str) -> DecisionRow:
+    return DecisionRow(
+        decision_num=num, demo_tenant="t", demo_service="s", demo_sensitivity_class="S3",
+        pcap_flow_index=0, pcap_flow_proto="tcp", pcap_flow_service="http", threat_score=0.5,
+        posture="HIGH", floor=floor, legal_actions=(action,), chosen_action=action, final_text="x",
+        key_served=served,
+    )
+
+
+def test_result_page_shows_key_served_hybrid_for_rekey_now_and_reuse_on_hybrid_floor() -> None:
+    base = _synthetic_result()
+    rows = (
+        _row_served(1, "SERVE_HYBRID", "REKEY_NOW", "HYBRID"),
+        _row_served(2, "SERVE_HYBRID", "REUSE", "HYBRID"),
+        _row_served(3, "SERVE_PQC", "SERVE_PQC", "PQC"),
+    )
+    from dataclasses import replace
+
+    text = render_upload_result_html(replace(base, decisions=rows))
+    assert "<th>key served</th>" in text
+    assert text.count('<td class="mono">HYBRID</td>') == 2
+    assert '<td class="mono">PQC</td>' in text
+    assert "keys served: CLASSICAL 0 / PQC 1 / HYBRID 2" in text
+    assert "REKEY_NOW = fresh key at max(current tier, floor); REUSE = keep the existing key, only allowed if its tier &gt;= floor" in text
+
+
+@requires_tshark
+@requires_real_checkpoints
+def test_real_pipeline_records_key_served_at_or_above_floor() -> None:
+    from env.contracts import Action, KeyType
+
+    result = run_pcap_upload_demo(FIXTURE.read_bytes(), "pcap_flow_features_fixture.pcap", max_decisions=10)
+    for row in result.decisions:
+        assert row.key_served in ("CLASSICAL", "PQC", "HYBRID")
+        assert int(KeyType[row.key_served]) >= int(Action[row.floor])

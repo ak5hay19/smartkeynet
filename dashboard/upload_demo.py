@@ -69,13 +69,13 @@ result page, not just documented here.
 from __future__ import annotations
 
 import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Callable
 
 from agents.dqn import DQNAgent, flatten_state, load_dqn_config
 from dashboard.explain import DecisionTrace, explain_decision_from_env
-from env.contracts import ForecastProvider
+from env.contracts import ForecastProvider, KeyType
 from env.environment import SmartKeyNetEnv
 from experiments.train import GreedyDQNPolicy, load_full_config
 from forecaster.pcap_extract_provider import PCAPExtractProvider
@@ -140,6 +140,9 @@ class DecisionRow:
     # T16 (display only): the posture the floor was resolved against, `max(posture, ratchet)`.
     # `posture` above stays the instantaneous posture. Empty string -> not recorded.
     floor_posture: str = ""
+    # T17 (display only): the key tier the session actually holds after this decision's action
+    # (CLASSICAL / PQC / HYBRID), read from the env's session state. Empty string -> not recorded.
+    key_served: str = ""
 
 
 @dataclass(frozen=True)
@@ -256,6 +259,8 @@ def run_pcap_upload_demo(
                 )
             )
             state, _reward, _terminated, truncated, info = env.step(chosen)
+            session = env._sessions[(request["tenant"], request["service"])]  # noqa: SLF001 -- same precedent
+            decisions[-1] = replace(decisions[-1], key_served=KeyType(session.key_type).name)
 
         return UploadDemoResult(
             pcap_filename=filename,

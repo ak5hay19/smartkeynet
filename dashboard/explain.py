@@ -249,6 +249,16 @@ def _final_text(
             f"(latency {chosen_entry.latency:g}, energy {chosen_entry.energy:g})."
         )
 
+    chosen_cost = chosen_entry.latency + chosen_entry.energy
+    cheapest_cost = cheapest.latency + cheapest.energy
+    if abs(chosen_cost - cheapest_cost) <= 1e-12:
+        # a tie: `cheapest` is only first because of sort order, so it is not "cheaper"
+        return (
+            f"{floor_clause} {chosen_action.name} and {cheapest.action.name} cost the same here "
+            f"(latency {chosen_entry.latency:g}, energy {chosen_entry.energy:g}) and give the same key tier; "
+            f"the policy picked {chosen_action.name}."
+        )
+
     return (
         f"{floor_clause} {cheapest.action.name} was legal and cheaper "
         f"(latency {cheapest.latency:g}, energy {cheapest.energy:g}), but {chosen_action.name} "

@@ -283,6 +283,7 @@ def _decision_row_html(row: DecisionRow) -> str:
 <td>{html.escape(row.floor)}</td>
 <td>{legal_html}</td>
 <td class="tier-{html.escape(row.chosen_action.replace('SERVE_', '').split('_')[0])} chosen">{html.escape(row.chosen_action)}</td>
+<td class="mono">{html.escape(row.key_served) if row.key_served else "&mdash;"}</td>
 <td style="max-width:320px;color:var(--text-dim);font-size:11.5px;">{html.escape(row.final_text)}</td>
 </tr>"""
 
@@ -296,6 +297,12 @@ def render_upload_result_html(result: UploadDemoResult) -> str:
         f"{html.escape(str(svc))}: {count}" for svc, count in sorted(result.service_counts.items(), key=lambda kv: -kv[1])
     )
     rows_html = "\n".join(_decision_row_html(r) for r in result.decisions)
+    served = [r.key_served for r in result.decisions if r.key_served]
+    keys_served_html = (
+        "keys served: " + " / ".join(f"{t} {served.count(t)}" for t in ("CLASSICAL", "PQC", "HYBRID"))
+        if served
+        else "keys served: not recorded"
+    )
 
     n_decisions = len(result.decisions)
     wraparound_note_html = ""
@@ -340,6 +347,8 @@ def render_upload_result_html(result: UploadDemoResult) -> str:
 </div>
 
 <h2>Decisions</h2>
+<p style="color:var(--text-dim);font-size:12px;margin:0 0 4px;">REKEY_NOW = fresh key at max(current tier, floor); REUSE = keep the existing key, only allowed if its tier &gt;= floor</p>
+<p class="mono" style="color:var(--text-dim);font-size:12px;margin:0 0 10px;">{keys_served_html}</p>
 <table>
 <thead><tr>
   <th>#</th>
@@ -350,6 +359,7 @@ def render_upload_result_html(result: UploadDemoResult) -> str:
   <th>Floor</th>
   <th>Legal actions</th>
   <th>Chosen</th>
+  <th>key served</th>
   <th>Why (cheapest-legal)</th>
 </tr></thead>
 <tbody>
