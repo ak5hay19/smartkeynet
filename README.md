@@ -45,6 +45,50 @@ have been re-run under the real forecaster, with honestly reported
 results (including nuanced ones — see
 [Known limitations](#known-limitations--caveats) below).
 
+## Post-submission work (Dec 2026)
+
+This is work done **after the report was submitted** (developed on branch `dev`, then fast-forwarded into `main`; tag `post-submission-2026-12-09`). The report, deck and paper are frozen and the report's numbers are unchanged; they still reproduce (gate scripts below). Each row gives the question, a one-line result copied from the linked note, and the note. Every note states its own limitations; read it before quoting a number.
+
+| Task | Question | Result (from the note) | Note |
+|---|---|---|---|
+| T4 | Can the floor table be supplied as data instead of code? | Optional YAML table via `floor_table_path`; `report_table.yaml` is a generated copy of the submitted table, checked by tests against the Python dict. | [`configs/floor_tables/README.md`](./configs/floor_tables/README.md) |
+| T5 | What floor table does Mosca's inequality give? | 11 of 12 cells match the submitted table; 1 differs: (S2, HIGH) hybrid → PQC. | [`docs/post_submission_mosca_floor_table.md`](./docs/post_submission_mosca_floor_table.md) |
+| T6 | Which threat levels do S1/S3 reach, and does the floor table matter? | S1 and S3 spend 100.0 % of decisions at CALM; Reuse-first beats the DQN under every table (2.28x S1, 2.13x S3 under `report`). | [`docs/post_submission_floor_table_comparison.md`](./docs/post_submission_floor_table_comparison.md) |
+| T7 | What happens with a real benign-to-attack transition? | HIGH is reached 2.88 decisions on average after the first attack-labelled decision (`transition_t50`); `floor_violations` 0 in all 140 evaluations. | [`docs/post_submission_real_transition.md`](./docs/post_submission_real_transition.md) |
+| T8 | Do named tenant classes and floor-derived `hybrid_mandatory` change the ranking? | The cost ordering is identical in all four cells (Reuse-first < Masked DQN* < Always-PQC < Threshold 0.9 < Always-hybrid); DQN / Reuse-first falls from 2.28 to 1.26 (S1 baseline). | [`docs/post_submission_tenant_profiles.md`](./docs/post_submission_tenant_profiles.md) |
+| T9 | Does a DQN retrained on that setup beat reuse-first? | No: strictly above reuse-first in 9 of 10 cells, exactly equal in 1, below in 0. | [`docs/post_submission_dqn_retrain_profiles.md`](./docs/post_submission_dqn_retrain_profiles.md) |
+| T10 | Is the combined T1–T9 state consistent? | Housekeeping: local branch `dev` created, suite and gate re-run, dashboard smoke-tested. No result note. | [`SESSION_LOG.md`](./SESSION_LOG.md) |
+| T11 | Where does reuse-first fail when the QKD pool is scarce? | Nowhere in the grid: 0 regret, 0 waiting, 0 empty-pool ticks; no DQN cheaper at any of the 40 cells. | [`docs/post_submission_pool_pressure.md`](./docs/post_submission_pool_pressure.md) |
+| T12 | Can an early-escalation posture rule close the attack-detection lag? | HIGH threshold 0.40 shortens the lag to HIGH from 2.83 to 0.96 decisions; a threshold low enough to close it fully also puts about half of the benign decisions under HIGH. | [`docs/post_submission_posture_rule.md`](./docs/post_submission_posture_rule.md) |
+| T13 | How far is each policy from the hindsight oracle? | Reuse-first is within 0.00–1.22 % of the oracle in all 12 cells; the DQN is 0.78–129.55 % (old) and 0.00–133.86 % (new) above it. | [`docs/post_submission_oracle_gap.md`](./docs/post_submission_oracle_gap.md) |
+| T14 | What does an adaptive white-box steering attacker do to the real LSTM? | It can keep the posture from reaching HIGH at a cost of roughly 1–2 standard deviations on 16 of 39 features, with 0 shown-floor violations. Run in QUICK mode (`steady_attack` only). | [`docs/post_submission_adaptive_attack.md`](./docs/post_submission_adaptive_attack.md) |
+| T15 | Does the live pipeline react to a loopback port scan? | Never chose an action below the shown floor; did not escalate to HIGH on the scan. Pre-registered: E1 FAIL, E2 FAIL, E3 PASS, E4 PASS. | [`docs/post_submission_live_lab.md`](./docs/post_submission_live_lab.md) |
+| T16 | Loose ends (T15 re-analysis, benign-score check, display fixes). | Re-analysis: the ratchet worked and the display misled; HIGH is never reached in any scan run. Benign check: genuine benign false positives, not a splice artifact. | [`docs/post_submission_live_lab_reanalysis.md`](./docs/post_submission_live_lab_reanalysis.md), [`docs/post_submission_benign_score_check.md`](./docs/post_submission_benign_score_check.md) |
+
+### Optional config keys added (all default-off, published behaviour unchanged)
+
+- `floor_table_path` (T4): path to a YAML floor table; absent = the built-in table. See [`configs/floor_tables/README.md`](./configs/floor_tables/README.md).
+- `tenant_profiles_path` (T8): S1/S2/S3 draw requests from named tenants with a fixed, sourced class. See [`docs/post_submission_tenant_profiles.md`](./docs/post_submission_tenant_profiles.md).
+- `hybrid_mandatory_mode` (T8): `from_floor` derives "needs hybrid" from the request's own floor instead of a coin flip. See [`docs/post_submission_tenant_profiles.md`](./docs/post_submission_tenant_profiles.md).
+- `pool.mean_skr_kbps` (T11): mean secret-key rate of the synthetic QKD trace; absent = the 200 kbps default. See [`docs/post_submission_pool_pressure.md`](./docs/post_submission_pool_pressure.md).
+- `posture_rule` (T12): score thresholds (`elevated_threshold`, `high_threshold`, optional `rise_trigger`) in place of the argmax posture; absent = argmax as published. See [`docs/post_submission_posture_rule.md`](./docs/post_submission_posture_rule.md).
+
+### How to re-check the published numbers
+
+Each command prints MATCH or a mismatch against the published values (checkpoint hashes are verified by the gate scripts):
+
+```bash
+python -m experiments.post_submission_threshold_grid --step1-only
+python -m experiments.post_submission_eval_retrained_profiles --gate-only
+python -m experiments.post_submission_pool_pressure --gate-only
+python -m experiments.post_submission_oracle_gap --gate-only
+python -m experiments.post_submission_adaptive_attack --gate-only
+```
+
+### Live demo
+
+See [`docs/LIVE_DEMO_RUNBOOK.md`](./docs/LIVE_DEMO_RUNBOOK.md) (live loopback capture, `--demo benign` / `--demo scan`, and the `/upload` and `/capture` pages).
+
 ## Quick start / installation
 
 ```bash
