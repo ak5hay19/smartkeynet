@@ -46,6 +46,21 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission: DQN retrained on tenant profiles] — 2026-12-08 — post-submission/dqn-retrain-profiles
+
+**Session goal:** train the masked DQN on the realistic setup (named tenant profiles + `hybrid_mandatory_mode: from_floor`) and compare it with reuse-first and with the published DQN; new checkpoints only, report/deck/paper frozen.
+**What got done:**
+- Step 0/1: `main` = `203b785`, `post-submission/tenant-profiles` = `7642faa`, tree clean; the 26 checkpoints matched `docs/checkpoints_sha256.txt` and the 2026-12-07 backup manifest; the new backup folder was empty. Created `post-submission/dqn-retrain-profiles`.
+- Step 2: Phase 4b recipe confirmed from `experiments/phase4b_train_all.py` / `phase4b_common.py` (train() with total_steps 75,000, eval_every 75,000, seed, checkpoint_path; RTIoT2022ReplayProvider factory, start offset = episode seed); `train()` writes only to the `checkpoint_path` it is given (config default `checkpoints/dqn_s1.pt` is always overridden).
+- Commit `2abde1f`: training driver (refuses to start if a target or the log exists; `--pilot`, `--only`). Gates before training: `post_submission_threshold_grid --step1-only` and `post_submission_tenant_profiles --gate-only` MATCH. Pilot (S1 seed 1, 2,000 steps) 6.6 s, estimated 1,493 s for the full run.
+- Training: `python -m experiments.post_submission_retrain_profiles`, 959.2 s total, per run S1 s1 158.5 s, S1 s4 159.0 s, S1 s7 162.1 s, S3 s1 160.5 s, S3 s4 162.9 s, S3 s7 155.4 s. Checkpoints `checkpoints/post_submission/profiles_dqn_s1_seed{1,4,7}.pt`, `profiles_s3_masked_seed{1,4,7}.pt`; hashes in `docs/post_submission_profiles_checkpoints_sha256.txt` and the train log; the 26 originals re-checked unchanged; 6 checkpoints + train log + hash list copied to `C:\Placements\smartkeynet_backup_2026-12-08_retrain\` with `SHA256_MANIFEST.txt` (6/6 SHA-256 match).
+- Commit `61eb8c4`: evaluation script (imports T6/T7/T8 helpers). `--gate-only` MATCH (18.5 s); full run 272.3 s, exit 0. Note and logs generated from the results JSON and train log.
+**Results:** **Answer: no. The retrained masked DQN beats reuse-first in no setting** (0 of 10 pooled cells under `profiles_from_floor`, 0 of 30 checkpoint x cell combinations; same on the `published` stream). S1 gets closer, S3 does not: new DQN / reuse-first at transition_t125 is 1.022 (S1; old DQN 1.057) and 1.084 (S3; old 1.062); in S1 steady_attack it ties reuse-first exactly (ratio 1.0). New / reuse-first under `profiles_from_floor`: S1 baseline 1.257, transition_t50 1.009, transition_t125 1.022, transition_t200 1.051, steady_attack 1.000; S3 baseline 1.355, transition_t50 1.067, transition_t125 1.084, transition_t200 1.109, steady_attack 1.063. Old DQN / reuse-first: S1 1.257, 1.053, 1.057, 1.072, 1.051; S3 1.269, 1.081, 1.062, 1.080, 1.049. floor_violations 0 and policy_floor == table cell in all entries.
+**What's working:** published S1/S3 numbers reproduce to 2 decimals; the 26 published checkpoints are unchanged; new checkpoints are backed up and hashed.
+**What's broken / incomplete:** one recipe, no tuning, three training seeds (S3 spread is large); profile class mix and weights are judgments; pool sweep (3a) and class-mix sweep (2c) not run; the evaluation JSON's `working_tree_clean` is false only because the new train log and hash list were still untracked.
+**Blockers:** none. Nothing pushed.
+**Next session will:** the author decides what the result means for the write-up; optionally pool sweep 3a and mix sweep 2c, possibly a longer or tuned DQN recipe.
+
 ### [SOLO — post-submission fixes 2a+2b: tenant profiles, floor-derived hybrid_mandatory] — 2026-12-08 — post-submission/tenant-profiles
 
 **Session goal:** add optional, default-off named tenant profiles (`tenant_profiles_path`) and floor-derived `hybrid_mandatory` (`hybrid_mandatory_mode: from_floor`) for S1/S2/S3, and measure their effect on S1/S3 costs, regret and the Reuse-first vs DQN ranking; evaluation only, no training, report/deck/paper frozen.

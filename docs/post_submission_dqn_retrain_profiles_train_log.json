@@ -1,0 +1,145 @@
+{
+ "label": "POST-SUBMISSION (2026-12-08): not part of the submitted report or paper",
+ "description": "Masked DQN retrained on tenant profiles + floor-derived hybrid_mandatory; Phase 4b recipe, only the two config keys changed.",
+ "provenance": {
+  "command": "python -m experiments.post_submission_retrain_profiles",
+  "git_branch": "post-submission/dqn-retrain-profiles",
+  "git_head_commit": "2abde1f1213bef7b3b52ba14c0fa7a02a8bb1627",
+  "working_tree_clean": true,
+  "git_status_porcelain": "",
+  "python_version": "3.12.5",
+  "torch_version": "2.8.0+cu128",
+  "numpy_version": "1.26.4",
+  "start_time_utc": "2026-12-08T10:35:58.998033+00:00",
+  "sha256": {
+   "configs/default.yaml": "ae39aefee93f4ab1cf19503f02af9df3b6ca0ef614cad675683507d91a079827",
+   "configs/scenarios/s3_degradation.yaml": "2e7bf28d129bcf1a985a538ecb8a2963ffa8efbebab9f568383598970fd6ca6f",
+   "configs/tenant_profiles/india_sectors.yaml": "7dc08c9303645f88149c7483326e96b9c5427012ba034ca8a6ef7b3cc09e1f22",
+   "data/raw/rt_iot2022/RT_IOT2022.csv": "956956c09c1764584fa08acd0f6876475626bcedcd6a6b1f8c492c2e9a2089ea",
+   "checkpoints/lstm_threat_forecaster.pt": "d462a01d88142baa281be3223e4bfe90c794089d79553e1eb215626f3775c938",
+   "experiments/post_submission_retrain_profiles.py": "f03179ac08db0ff8f48553e54bd3f47a1122e0766e4734bd0ed203157d1f7f75",
+   "experiments/train.py": "5e88e44632aae11686dd6d21593f194b8074522dd3496ce75a5755fd5a3f7e40",
+   "experiments/phase4b_common.py": "f66a0f706ce2e17f94ef8ad28eb25911a746dbae871c7465de72712ff9e7b42f"
+  }
+ },
+ "recipe": {
+  "function": "experiments.train.train",
+  "training_overrides": {
+   "total_steps": 75000,
+   "eval_every": 75000,
+   "seed": "<seed>",
+   "checkpoint_path": "<target>"
+  },
+  "forecast_provider_factory": "experiments.phase4b_common.replay_provider_factory()  (RTIoT2022ReplayProvider, start_offset = episode seed)",
+  "base_configs": {
+   "S1": "configs/default.yaml",
+   "S3": "configs/scenarios/s3_degradation.yaml"
+  },
+  "config_keys_added": {
+   "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+   "hybrid_mandatory_mode": "from_floor"
+  },
+  "floor_table": "default / report (no floor_table_path)",
+  "seeds": [
+   1,
+   4,
+   7
+  ],
+  "steps": 75000,
+  "reference": "experiments/phase4b_train_all.py; original durations in scratchpad/phase4b_train_log.json"
+ },
+ "runs": {
+  "S1_seed1": {
+   "scenario": "S1",
+   "seed": 1,
+   "steps": 75000,
+   "config_keys": {
+    "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+    "hybrid_mandatory_mode": "from_floor"
+   },
+   "checkpoint": "checkpoints/post_submission/profiles_dqn_s1_seed1.pt",
+   "seconds": 158.5,
+   "reward_window_avgs": [
+    -19.293714602666668
+   ],
+   "checkpoint_sha256": "5b8ea1031171e1ed01e711bdbd960a104d9f2e4dfb23b587ce704890e6c11cc9"
+  },
+  "S1_seed4": {
+   "scenario": "S1",
+   "seed": 4,
+   "steps": 75000,
+   "config_keys": {
+    "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+    "hybrid_mandatory_mode": "from_floor"
+   },
+   "checkpoint": "checkpoints/post_submission/profiles_dqn_s1_seed4.pt",
+   "seconds": 159.0,
+   "reward_window_avgs": [
+    -19.05391248
+   ],
+   "checkpoint_sha256": "a6016a1513f6d43b13bdac8a05615d73f173ee099217610e02d2ed3658b9eb12"
+  },
+  "S1_seed7": {
+   "scenario": "S1",
+   "seed": 7,
+   "steps": 75000,
+   "config_keys": {
+    "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+    "hybrid_mandatory_mode": "from_floor"
+   },
+   "checkpoint": "checkpoints/post_submission/profiles_dqn_s1_seed7.pt",
+   "seconds": 162.1,
+   "reward_window_avgs": [
+    -19.2710218
+   ],
+   "checkpoint_sha256": "1f0190f0112dad41f42d9dc520a018410739ca07ca1991cb86d64a0a1efec7a8"
+  },
+  "S3_seed1": {
+   "scenario": "S3",
+   "seed": 1,
+   "steps": 75000,
+   "config_keys": {
+    "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+    "hybrid_mandatory_mode": "from_floor"
+   },
+   "checkpoint": "checkpoints/post_submission/profiles_s3_masked_seed1.pt",
+   "seconds": 160.5,
+   "reward_window_avgs": [
+    -19.162829056000003
+   ],
+   "checkpoint_sha256": "194987402e942f2ae466b4330f61bcbbdbf2369f12c3694d26ff273a539896ed"
+  },
+  "S3_seed4": {
+   "scenario": "S3",
+   "seed": 4,
+   "steps": 75000,
+   "config_keys": {
+    "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+    "hybrid_mandatory_mode": "from_floor"
+   },
+   "checkpoint": "checkpoints/post_submission/profiles_s3_masked_seed4.pt",
+   "seconds": 162.9,
+   "reward_window_avgs": [
+    -19.081891058666667
+   ],
+   "checkpoint_sha256": "b5be5649fffe39e91198c410696b47b2914d15f125a001f14ae3c7e3a852819a"
+  },
+  "S3_seed7": {
+   "scenario": "S3",
+   "seed": 7,
+   "steps": 75000,
+   "config_keys": {
+    "tenant_profiles_path": "configs/tenant_profiles/india_sectors.yaml",
+    "hybrid_mandatory_mode": "from_floor"
+   },
+   "checkpoint": "checkpoints/post_submission/profiles_s3_masked_seed7.pt",
+   "seconds": 155.4,
+   "reward_window_avgs": [
+    -19.201039674666667
+   ],
+   "checkpoint_sha256": "b603a50e0e91b54af7eda527b248bf0049e91315f34e34f9a876774bc3d10c99"
+  }
+ },
+ "total_seconds_this_invocation": 959.2,
+ "end_time_utc": "2026-12-08T10:51:58.203122+00:00"
+}
