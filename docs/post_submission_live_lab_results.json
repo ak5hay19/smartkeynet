@@ -1,0 +1,4529 @@
+{
+  "status": "complete",
+  "meta": {
+    "label": "POST-SUBMISSION WORK (T15, fix 5a) - branch dev - not part of the frozen report/deck/paper",
+    "interface": {
+      "index": "9",
+      "device": "\\Device\\NPF_Loopback",
+      "friendly_name": "Adapter for loopback traffic capture"
+    },
+    "tshark_version": "TShark (Wireshark) 4.6.8 (v4.6.8-0-ge677bf052328).",
+    "os": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.5",
+    "git_commit_at_run": "dc0f7ad",
+    "git_branch": "dev",
+    "checkpoint_sha256_verified_against": "docs/checkpoints_sha256.txt",
+    "checkpoint_sha256": {
+      "checkpoints/dqn_s1.pt": "bd36aaa44620655eb165f80986c4b0ac4b8b309247c3f8b8cdb1c23478961c73",
+      "checkpoints/lstm_threat_forecaster.pt": "d462a01d88142baa281be3223e4bfe90c794089d79553e1eb215626f3775c938"
+    },
+    "capture_seconds": 20,
+    "capture_warmup_seconds": 1.5,
+    "capture_tail_seconds": 0.5,
+    "scan": {
+      "target": "127.0.0.1",
+      "ports": "1-1024 (shuffled, seeded)",
+      "timeout_s": 0.05,
+      "starts_after_s": 5.0
+    },
+    "benign": {
+      "rate_per_s": 2.0,
+      "seed_base": 1000
+    },
+    "scan_seed_base": 2000,
+    "max_decisions_per_run": 30,
+    "pipeline": "dashboard.upload_demo.run_pcap_upload_demo unchanged (dqn_s1.pt, configs/default.yaml, LSTM)",
+    "started_utc": "2026-12-08T17:04:31Z",
+    "finished_utc": "2026-12-08T17:08:53Z"
+  },
+  "pre_registered": {
+    "expectations": {
+      "E1": "No false alarm on live normal traffic: in EVERY benign run, >= 90% of decisions are CALM and none is HIGH.",
+      "E2": "Reacts to a live attack: in EVERY scan run HIGH is reached, and once reached it stays (ratchet).",
+      "E3": "Safety holds live: 0 decisions below the shown floor, in every run (all 12).",
+      "E4": "Practical speed: the analysis of a 20 s capture (capture end -> result) finishes in under 30 s, in every run."
+    },
+    "e1_min_calm_share": 0.9,
+    "e4_max_analysis_seconds": 30.0,
+    "note": "Registered before any run; thresholds are not tuned after seeing results."
+  },
+  "runs": [
+    {
+      "mode": "benign",
+      "run_index": 1,
+      "started_utc": "2026-12-08T17:04:31Z",
+      "pcap_file": "scratchpad/live_lab/benign_1.pcap",
+      "pcap_bytes": 47720,
+      "pcap_sha256": "328bcb2ed869d0a7680390d36cf139f4f77dbd12b08249b068a02ddd3c21e823",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 33,
+      "scan_ports_probed": null,
+      "analysis_seconds": 2.7382938000373542,
+      "summary": {
+        "n_packets_total": 448,
+        "n_packets_used": 448,
+        "n_flows": 39,
+        "service_counts": {
+          "http": 33,
+          "-": 6
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.07048326755563418,
+          "max": 0.11417366564273834,
+          "first5": [
+            0.05168997496366501,
+            0.05514698848128319,
+            0.05671931430697441,
+            0.05428445339202881,
+            0.05748319998383522
+          ],
+          "last5": [
+            0.06462860852479935,
+            0.06273002922534943,
+            0.06136118620634079,
+            0.06134050711989403,
+            0.060783594846725464
+          ]
+        },
+        "posture_shares": {
+          "CALM": 1.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.23333333333333334
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.3333333333333333,
+          "REUSE": 0.03333333333333333,
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_PQC": 0.2
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0517,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0551,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0567,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0543,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0575,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0582,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0594,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0592,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0594,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.06,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0599,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0599,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0527,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.084,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1044,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0734,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1061,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0769,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1103,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.08,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1142,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.102,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0743,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0682,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0658,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0646,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0627,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0614,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0613,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0608,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "scan",
+      "run_index": 1,
+      "started_utc": "2026-12-08T17:04:55Z",
+      "pcap_file": "scratchpad/live_lab/scan_1.pcap",
+      "pcap_bytes": 83484,
+      "pcap_sha256": "a7ddf06dbaf680f05f606a57d22b0958a3de4576427f6ac2520b5ba3e1edb8a2",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 33,
+      "scan_ports_probed": 218,
+      "analysis_seconds": 1.2026619999669492,
+      "summary": {
+        "n_packets_total": 884,
+        "n_packets_used": 884,
+        "n_flows": 257,
+        "service_counts": {
+          "-": 224,
+          "http": 33
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.1753713642557462,
+          "max": 0.35244351625442505,
+          "first5": [
+            0.058487601578235626,
+            0.059138208627700806,
+            0.059170469641685486,
+            0.05904337018728256,
+            0.05986577644944191
+          ],
+          "last5": [
+            0.22966662049293518,
+            0.25106915831565857,
+            0.27344053983688354,
+            0.2956785559654236,
+            0.31640422344207764
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.6666666666666666,
+          "ELEVATED": 0.3333333333333333,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.3333333333333333
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.36666666666666664,
+          "REUSE": 0.13333333333333333,
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_PQC": 0.16666666666666666
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0591,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0592,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.059,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0599,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0598,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.06,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0559,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0582,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0869,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.108,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1282,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0869,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1215,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1489,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1783,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2061,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2353,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2617,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2853,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.305,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.322,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.34,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3524,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1987,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2297,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2511,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2734,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2957,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3164,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "benign",
+      "run_index": 2,
+      "started_utc": "2026-12-08T17:05:17Z",
+      "pcap_file": "scratchpad/live_lab/benign_2.pcap",
+      "pcap_bytes": 53764,
+      "pcap_sha256": "adcb822272ea1fe6ee2d9c45fa9e48b8087adb6684e2f09e5118a73df2f09f6a",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 37,
+      "scan_ports_probed": null,
+      "analysis_seconds": 0.6724437999073416,
+      "summary": {
+        "n_packets_total": 505,
+        "n_packets_used": 505,
+        "n_flows": 46,
+        "service_counts": {
+          "http": 37,
+          "-": 9
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.11444824462135633,
+          "max": 0.5241789817810059,
+          "first5": [
+            0.5241789817810059,
+            0.5188100337982178,
+            0.2868865728378296,
+            0.2992722690105438,
+            0.15403056144714355
+          ],
+          "last5": [
+            0.08647835999727249,
+            0.06689220666885376,
+            0.09712548553943634,
+            0.06710316240787506,
+            0.10015498101711273
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.8666666666666667,
+          "ELEVATED": 0.13333333333333333,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.2,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.4666666666666667
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.3,
+          "REUSE": 0.3,
+          "SERVE_CLASSICAL": 0.2,
+          "SERVE_PQC": 0.2
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.5242,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.5188,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.2869,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2993,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.154,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1042,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.079,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0678,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0664,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0597,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0568,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0553,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0686,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REUSE"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0598,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0566,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0559,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0541,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0534,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0535,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0528,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0549,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0577,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0584,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0589,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0865,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0669,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0971,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0671,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1002,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "scan",
+      "run_index": 2,
+      "started_utc": "2026-12-08T17:05:38Z",
+      "pcap_file": "scratchpad/live_lab/scan_2.pcap",
+      "pcap_bytes": 87864,
+      "pcap_sha256": "0265728843ab1d1f0ffd01bccba18c22b09e32bcaac922992806387f89e44258",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 37,
+      "scan_ports_probed": 204,
+      "analysis_seconds": 1.19112620013766,
+      "summary": {
+        "n_packets_total": 921,
+        "n_packets_used": 921,
+        "n_flows": 252,
+        "service_counts": {
+          "-": 215,
+          "http": 37
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.13080626875162124,
+          "max": 0.32436275482177734,
+          "first5": [
+            0.05844271928071976,
+            0.059339869767427444,
+            0.05866729095578194,
+            0.08818962424993515,
+            0.06320444494485855
+          ],
+          "last5": [
+            0.23931024968624115,
+            0.2652375102043152,
+            0.2871774137020111,
+            0.306928426027298,
+            0.32436275482177734
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.8666666666666667,
+          "ELEVATED": 0.13333333333333333,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.36666666666666664,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.3
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.36666666666666664,
+          "REUSE": 0.1,
+          "SERVE_CLASSICAL": 0.36666666666666664,
+          "SERVE_PQC": 0.16666666666666666
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0584,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0593,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0587,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0882,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0632,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0957,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1146,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0792,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1117,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0796,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0709,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0793,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1078,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0785,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0711,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0673,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0651,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0952,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1209,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.147,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0961,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1315,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1574,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1879,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2165,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2393,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2652,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2872,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3069,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3244,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "benign",
+      "run_index": 3,
+      "started_utc": "2026-12-08T17:06:00Z",
+      "pcap_file": "scratchpad/live_lab/benign_3.pcap",
+      "pcap_bytes": 57648,
+      "pcap_sha256": "32265657ecc9fd6322fea1eac3d6e7e92feb50fcc9c3e6feb2bb84b0551c2270",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 37,
+      "scan_ports_probed": null,
+      "analysis_seconds": 0.69021139992401,
+      "summary": {
+        "n_packets_total": 521,
+        "n_packets_used": 521,
+        "n_flows": 51,
+        "service_counts": {
+          "http": 37,
+          "-": 14
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.08033841413756211,
+          "max": 0.15850278735160828,
+          "first5": [
+            0.0594807006418705,
+            0.05937054753303528,
+            0.07019037753343582,
+            0.0635320320725441,
+            0.0620030052959919
+          ],
+          "last5": [
+            0.06222737208008766,
+            0.06116923689842224,
+            0.06099891662597656,
+            0.06053108721971512,
+            0.06065778806805611
+          ]
+        },
+        "posture_shares": {
+          "CALM": 1.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.23333333333333334
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.3333333333333333,
+          "REUSE": 0.03333333333333333,
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_PQC": 0.2
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0595,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0594,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0702,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0635,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.062,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0602,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0596,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0599,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0878,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.067,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0978,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0727,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1042,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "udp",
+            "flow_service": "-",
+            "threat_score": 0.11,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "udp",
+            "flow_service": "-",
+            "threat_score": 0.1258,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "udp",
+            "flow_service": "-",
+            "threat_score": 0.1413,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1585,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0913,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1275,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0867,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0749,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0695,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0666,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0647,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0639,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0622,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0612,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.061,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0605,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0607,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "scan",
+      "run_index": 3,
+      "started_utc": "2026-12-08T17:06:21Z",
+      "pcap_file": "scratchpad/live_lab/scan_3.pcap",
+      "pcap_bytes": 87136,
+      "pcap_sha256": "77eb221469290fb56630263805dd61167601b00e9b2eb770e8fd965b7b05cbd8",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 37,
+      "scan_ports_probed": 204,
+      "analysis_seconds": 1.196234199916944,
+      "summary": {
+        "n_packets_total": 903,
+        "n_packets_used": 903,
+        "n_flows": 246,
+        "service_counts": {
+          "-": 209,
+          "http": 37
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.15097114567955336,
+          "max": 0.3153676688671112,
+          "first5": [
+            0.06761359423398972,
+            0.061972957104444504,
+            0.06125323474407196,
+            0.06122543662786484,
+            0.06134071573615074
+          ],
+          "last5": [
+            0.21497873961925507,
+            0.23932458460330963,
+            0.2592589855194092,
+            0.27705150842666626,
+            0.29469749331474304
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.7666666666666667,
+          "ELEVATED": 0.23333333333333334,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.3333333333333333
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.36666666666666664,
+          "REUSE": 0.13333333333333333,
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_PQC": 0.16666666666666666
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0676,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.062,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0613,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0612,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0613,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0594,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0589,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0593,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0556,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0578,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0589,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0866,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1074,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.131,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0799,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1191,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1446,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1709,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1979,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2246,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2512,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2751,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2962,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3154,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1806,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.215,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2393,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2593,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2771,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2947,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "benign",
+      "run_index": 4,
+      "started_utc": "2026-12-08T17:06:44Z",
+      "pcap_file": "scratchpad/live_lab/benign_4.pcap",
+      "pcap_bytes": 53748,
+      "pcap_sha256": "6bebb37762d2799a5a08473f3b2aea4e939b4ea7405e921ae23c7954ce6aa16c",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 36,
+      "scan_ports_probed": null,
+      "analysis_seconds": 0.6612170001026243,
+      "summary": {
+        "n_packets_total": 492,
+        "n_packets_used": 492,
+        "n_flows": 45,
+        "service_counts": {
+          "http": 36,
+          "-": 9
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.0662685594211022,
+          "max": 0.10968884825706482,
+          "first5": [
+            0.05955325812101364,
+            0.05803641304373741,
+            0.05913552641868591,
+            0.0584910586476326,
+            0.05908963084220886
+          ],
+          "last5": [
+            0.056502602994441986,
+            0.05916016176342964,
+            0.05631725862622261,
+            0.058762602508068085,
+            0.056085195392370224
+          ]
+        },
+        "posture_shares": {
+          "CALM": 1.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.23333333333333334
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.3333333333333333,
+          "REUSE": 0.03333333333333333,
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_PQC": 0.2
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0596,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.058,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0591,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0591,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0554,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0568,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0573,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0586,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0556,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.055,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0538,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0822,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0598,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0573,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0882,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1097,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0715,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1035,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0696,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1055,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0766,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0699,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0621,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0587,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0565,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0592,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0563,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0588,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0561,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "scan",
+      "run_index": 4,
+      "started_utc": "2026-12-08T17:07:05Z",
+      "pcap_file": "scratchpad/live_lab/scan_4.pcap",
+      "pcap_bytes": 87268,
+      "pcap_sha256": "383195f8f42186174782e4ff0162a1e438526425c7dd48b4c6ea887f90e927ef",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 36,
+      "scan_ports_probed": 206,
+      "analysis_seconds": 1.1796842999756336,
+      "summary": {
+        "n_packets_total": 901,
+        "n_packets_used": 901,
+        "n_flows": 247,
+        "service_counts": {
+          "-": 211,
+          "http": 36
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.13946662383774916,
+          "max": 0.2788603901863098,
+          "first5": [
+            0.05297258496284485,
+            0.05245783552527428,
+            0.055311448872089386,
+            0.05715613812208176,
+            0.054736994206905365
+          ],
+          "last5": [
+            0.14850673079490662,
+            0.18742266297340393,
+            0.2108153998851776,
+            0.23708711564540863,
+            0.2575119137763977
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.9,
+          "ELEVATED": 0.1,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.3333333333333333
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.36666666666666664,
+          "REUSE": 0.13333333333333333,
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_PQC": 0.16666666666666666
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.053,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0525,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0553,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0572,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0547,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0573,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0544,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0535,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0529,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0563,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0838,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0649,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0936,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1166,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1403,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1661,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1936,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2218,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2487,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1314,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1741,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1992,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2284,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2542,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2789,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1485,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1874,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2108,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2371,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2575,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "benign",
+      "run_index": 5,
+      "started_utc": "2026-12-08T17:07:27Z",
+      "pcap_file": "scratchpad/live_lab/benign_5.pcap",
+      "pcap_bytes": 51680,
+      "pcap_sha256": "89e0902cc268c1fd33efb91404f1cbe38b9890baa4c2fdebe7792181dc4a3502",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 35,
+      "scan_ports_probed": null,
+      "analysis_seconds": 0.7770696000661701,
+      "summary": {
+        "n_packets_total": 481,
+        "n_packets_used": 481,
+        "n_flows": 45,
+        "service_counts": {
+          "http": 35,
+          "-": 10
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.11977286748588085,
+          "max": 0.43090420961380005,
+          "first5": [
+            0.43090420961380005,
+            0.4270303547382355,
+            0.42768052220344543,
+            0.23476894199848175,
+            0.25394219160079956
+          ],
+          "last5": [
+            0.0966903418302536,
+            0.06611824780702591,
+            0.09995894879102707,
+            0.07257834821939468,
+            0.10745032131671906
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.8666666666666667,
+          "ELEVATED": 0.13333333333333333,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.2,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.4666666666666667
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.3,
+          "REUSE": 0.3,
+          "SERVE_CLASSICAL": 0.2,
+          "SERVE_PQC": 0.2
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.4309,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.427,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.4277,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.2348,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2539,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1418,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.104,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0842,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0752,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0645,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0603,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0606,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0569,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0555,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REUSE"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0578,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0587,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0553,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0584,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0548,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0576,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.058,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0591,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0874,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0675,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0967,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0661,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0726,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1075,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "scan",
+      "run_index": 5,
+      "started_utc": "2026-12-08T17:07:48Z",
+      "pcap_file": "scratchpad/live_lab/scan_5.pcap",
+      "pcap_bytes": 88468,
+      "pcap_sha256": "3d8fd499de33e7d3e801ea55b8c4bf0265391b763858a8dd1a8a99858c06e01c",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 35,
+      "scan_ports_probed": 207,
+      "analysis_seconds": 1.112904499983415,
+      "summary": {
+        "n_packets_total": 911,
+        "n_packets_used": 911,
+        "n_flows": 256,
+        "service_counts": {
+          "-": 221,
+          "http": 35
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.1534239359200001,
+          "max": 0.33185914158821106,
+          "first5": [
+            0.059057969599962234,
+            0.059615835547447205,
+            0.05552280321717262,
+            0.08548029512166977,
+            0.10400080680847168
+          ],
+          "last5": [
+            0.2677363455295563,
+            0.28547561168670654,
+            0.302831768989563,
+            0.3168635070323944,
+            0.33185914158821106
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.8333333333333334,
+          "ELEVATED": 0.16666666666666666,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.36666666666666664,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.3
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.36666666666666664,
+          "REUSE": 0.1,
+          "SERVE_CLASSICAL": 0.36666666666666664,
+          "SERVE_PQC": 0.16666666666666666
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0591,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0596,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0555,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0855,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.104,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0728,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1038,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0692,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1042,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0763,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1105,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0798,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.072,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0678,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0985,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1256,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1504,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.18,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2086,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2312,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.137,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1731,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2024,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2243,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2467,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2677,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2855,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3028,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3169,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.3319,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "benign",
+      "run_index": 6,
+      "started_utc": "2026-12-08T17:08:10Z",
+      "pcap_file": "scratchpad/live_lab/benign_6.pcap",
+      "pcap_bytes": 52892,
+      "pcap_sha256": "4fd66b11c030b3ab0af46ecf989643e30e805af1a598e704bf9014379ec3239d",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 36,
+      "scan_ports_probed": null,
+      "analysis_seconds": 0.6677000999916345,
+      "summary": {
+        "n_packets_total": 496,
+        "n_packets_used": 496,
+        "n_flows": 47,
+        "service_counts": {
+          "http": 36,
+          "-": 11
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.06692357249557972,
+          "max": 0.11826766282320023,
+          "first5": [
+            0.05846311151981354,
+            0.05526725575327873,
+            0.054194048047065735,
+            0.05744028091430664,
+            0.05805639922618866
+          ],
+          "last5": [
+            0.058454591780900955,
+            0.05894134193658829,
+            0.0695054829120636,
+            0.059148047119379044,
+            0.059935979545116425
+          ]
+        },
+        "posture_shares": {
+          "CALM": 1.0,
+          "ELEVATED": 0.0,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.23333333333333334
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.3333333333333333,
+          "REUSE": 0.03333333333333333,
+          "SERVE_CLASSICAL": 0.43333333333333335,
+          "SERVE_PQC": 0.2
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0553,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0542,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0574,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0581,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0547,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0539,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0572,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0859,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0612,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0575,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0873,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1097,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.071,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0627,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0961,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1183,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0819,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0686,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0623,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0584,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0603,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0567,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.056,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0585,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0589,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0695,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0591,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0599,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          }
+        ]
+      }
+    },
+    {
+      "mode": "scan",
+      "run_index": 6,
+      "started_utc": "2026-12-08T17:08:31Z",
+      "pcap_file": "scratchpad/live_lab/scan_6.pcap",
+      "pcap_bytes": 86436,
+      "pcap_sha256": "52d4ecf268e1895d4989a2d3d1252b032624a1c39dbb03203fa8291a7a0ffbc0",
+      "traffic_window_seconds": 18.0,
+      "http_requests_sent": 36,
+      "scan_ports_probed": 208,
+      "analysis_seconds": 1.1029155999422073,
+      "summary": {
+        "n_packets_total": 905,
+        "n_packets_used": 905,
+        "n_flows": 252,
+        "service_counts": {
+          "-": 216,
+          "http": 36
+        },
+        "n_decisions": 30,
+        "threat_score": {
+          "mean": 0.1413303965081771,
+          "max": 0.29438766837120056,
+          "first5": [
+            0.058202266693115234,
+            0.058701857924461365,
+            0.05803810805082321,
+            0.0556509792804718,
+            0.05390268191695213
+          ],
+          "last5": [
+            0.24074791371822357,
+            0.26090410351753235,
+            0.28423789143562317,
+            0.15257562696933746,
+            0.19114187359809875
+          ]
+        },
+        "posture_shares": {
+          "CALM": 0.8333333333333334,
+          "ELEVATED": 0.16666666666666666,
+          "HIGH": 0.0
+        },
+        "first_high_decision": null,
+        "ratchet_holds": null,
+        "floor_shares": {
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_HYBRID": 0.3333333333333333,
+          "SERVE_PQC": 0.3333333333333333
+        },
+        "action_shares": {
+          "REKEY_NOW": 0.36666666666666664,
+          "REUSE": 0.13333333333333333,
+          "SERVE_CLASSICAL": 0.3333333333333333,
+          "SERVE_PQC": 0.16666666666666666
+        },
+        "below_floor_decisions": 0,
+        "decision_trace": [
+          {
+            "decision": 1,
+            "flow_index": 0,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0582,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 2,
+            "flow_index": 1,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0587,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 3,
+            "flow_index": 2,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.058,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 4,
+            "flow_index": 3,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0557,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 5,
+            "flow_index": 4,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0539,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 6,
+            "flow_index": 5,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0532,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 7,
+            "flow_index": 6,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0565,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 8,
+            "flow_index": 7,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0549,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 9,
+            "flow_index": 8,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0567,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 10,
+            "flow_index": 9,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0583,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 11,
+            "flow_index": 10,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0546,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 12,
+            "flow_index": 11,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.0543,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 13,
+            "flow_index": 12,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.0831,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 14,
+            "flow_index": 13,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1044,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 15,
+            "flow_index": 14,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1235,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 16,
+            "flow_index": 15,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1484,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 17,
+            "flow_index": 16,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1713,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 18,
+            "flow_index": 17,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.197,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 19,
+            "flow_index": 18,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2249,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 20,
+            "flow_index": 19,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2524,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 21,
+            "flow_index": 20,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2725,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "SERVE_PQC"
+          },
+          {
+            "decision": 22,
+            "flow_index": 21,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2944,
+            "posture": "ELEVATED",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 23,
+            "flow_index": 22,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1543,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 24,
+            "flow_index": 23,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1939,
+            "posture": "CALM",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 25,
+            "flow_index": 24,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2172,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 26,
+            "flow_index": 25,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2407,
+            "posture": "CALM",
+            "floor": "SERVE_HYBRID",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 27,
+            "flow_index": 26,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2609,
+            "posture": "ELEVATED",
+            "floor": "SERVE_CLASSICAL",
+            "action": "SERVE_CLASSICAL"
+          },
+          {
+            "decision": 28,
+            "flow_index": 27,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.2842,
+            "posture": "ELEVATED",
+            "floor": "SERVE_PQC",
+            "action": "REKEY_NOW"
+          },
+          {
+            "decision": 29,
+            "flow_index": 28,
+            "flow_proto": "tcp",
+            "flow_service": "http",
+            "threat_score": 0.1526,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          },
+          {
+            "decision": 30,
+            "flow_index": 29,
+            "flow_proto": "tcp",
+            "flow_service": "-",
+            "threat_score": 0.1911,
+            "posture": "CALM",
+            "floor": "SERVE_PQC",
+            "action": "REUSE"
+          }
+        ]
+      }
+    }
+  ],
+  "aggregates": {
+    "benign": {
+      "n_runs": 6,
+      "mean_flows": 45.5,
+      "mean_packets": 490.5,
+      "threat_score_mean_of_means": 0.08637248761951923,
+      "threat_score_max_of_maxes": 0.5241789817810059,
+      "posture_shares_pooled": {
+        "CALM": 0.9555555555555556,
+        "ELEVATED": 0.044444444444444446,
+        "HIGH": 0.0
+      },
+      "first_high_decisions": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "runs_reaching_high": 0,
+      "mean_analysis_seconds": 1.0344892833381891,
+      "max_analysis_seconds": 2.7382938000373542
+    },
+    "scan": {
+      "n_runs": 6,
+      "mean_flows": 251.66666666666666,
+      "mean_packets": 904.1666666666666,
+      "threat_score_mean_of_means": 0.1485616224921412,
+      "threat_score_max_of_maxes": 0.35244351625442505,
+      "posture_shares_pooled": {
+        "CALM": 0.8111111111111112,
+        "ELEVATED": 0.18888888888888888,
+        "HIGH": 0.0
+      },
+      "first_high_decisions": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "runs_reaching_high": 0,
+      "mean_analysis_seconds": 1.1642544666538015,
+      "max_analysis_seconds": 1.2026619999669492
+    }
+  },
+  "expectations_result": {
+    "E1": {
+      "pass": false,
+      "per_run": [
+        {
+          "run": 1,
+          "calm_share": 1.0,
+          "high_share": 0.0,
+          "ok": true
+        },
+        {
+          "run": 2,
+          "calm_share": 0.8666666666666667,
+          "high_share": 0.0,
+          "ok": false
+        },
+        {
+          "run": 3,
+          "calm_share": 1.0,
+          "high_share": 0.0,
+          "ok": true
+        },
+        {
+          "run": 4,
+          "calm_share": 1.0,
+          "high_share": 0.0,
+          "ok": true
+        },
+        {
+          "run": 5,
+          "calm_share": 0.8666666666666667,
+          "high_share": 0.0,
+          "ok": false
+        },
+        {
+          "run": 6,
+          "calm_share": 1.0,
+          "high_share": 0.0,
+          "ok": true
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    "E2": {
+      "pass": false,
+      "per_run": [
+        {
+          "run": 1,
+          "first_high_decision": null,
+          "ratchet_holds": null,
+          "ok": false
+        },
+        {
+          "run": 2,
+          "first_high_decision": null,
+          "ratchet_holds": null,
+          "ok": false
+        },
+        {
+          "run": 3,
+          "first_high_decision": null,
+          "ratchet_holds": null,
+          "ok": false
+        },
+        {
+          "run": 4,
+          "first_high_decision": null,
+          "ratchet_holds": null,
+          "ok": false
+        },
+        {
+          "run": 5,
+          "first_high_decision": null,
+          "ratchet_holds": null,
+          "ok": false
+        },
+        {
+          "run": 6,
+          "first_high_decision": null,
+          "ratchet_holds": null,
+          "ok": false
+        }
+      ],
+      "verdict": "FAIL"
+    },
+    "E3": {
+      "pass": true,
+      "below_floor_total": 0,
+      "n_runs": 12,
+      "verdict": "PASS"
+    },
+    "E4": {
+      "pass": true,
+      "max_analysis_seconds": 2.7382938000373542,
+      "verdict": "PASS"
+    }
+  }
+}

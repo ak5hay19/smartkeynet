@@ -46,6 +46,20 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T15: live lab test, loopback benign vs local port scan (fix 5a)] — 2026-12-08 — dev
+
+**Session goal:** run the unchanged live pipeline (tshark loopback capture -> `run_pcap_upload_demo`) on live normal HTTP traffic and on the same traffic plus a connect scan of 127.0.0.1, against four pre-registered expectations; measurement and viva runbook only, report/deck/paper frozen, existing code untouched.
+**What got done:**
+- Step 0/1: on `dev`, HEAD `dc0f7ad`, `main` `203b785`, tree clean, `scratchpad/` ignored. tshark 4.6.8, 10 interfaces, loopback = index 9 (`\Device\NPF_Loopback`), test capture 13,536 bytes. Pipeline: IPv4 tcp/udp/icmp packets -> bidirectional flows (Zeek-style FIN/RST/idle split) -> 39 features -> LSTM -> posture -> floor -> `dqn_s1.pt` under `configs/default.yaml`; 30 decisions per run, one flow per decision.
+- Step 2: `experiments/live_lab_test.py` (server, benign and scan generators with the 127.0.0.1 guard, `run_one`, pure `summarise` / `evaluate_expectations`, `--check` / `--demo` / full run), `tests/test_live_lab_test.py` 14 tests (summarise on hand-built results, below-floor detection, expectation logic, scan refuses 6 non-loopback targets and bad timeout/ports, server binds 127.0.0.1, benign GETs).
+- Step 3/4: expectations E1-E4 written into the JSON (status `running`) before the first capture; 12 runs alternating, 4 min 22 s. Results in `docs/post_submission_live_lab_results.json`; E1 FAIL, E2 FAIL, E3 PASS, E4 PASS.
+- Step 5: `docs/post_submission_live_lab.md` (tables generated from the JSON), `docs/LIVE_DEMO_RUNBOOK.md`. Checked in the pcaps: ambient SYN/RST retries to loopback port 1042 (another local process) appear in all 12 captures and led the flow sequence in benign runs 2 and 5.
+- Step 6: full suite **1106 passed, 1 xfailed in 77.6 s**; T13 `--gate-only` MATCH (16.6 s, hashes verified).
+**What's working:** the live path runs end to end in about 1 s of analysis per 20 s capture; 0 decisions below the shown floor in 360; the threat score and ELEVATED share rise during a scan (mean 0.149 vs 0.086; ELEVATED 18.9 % vs 4.4 %).
+**What's broken / incomplete:** HIGH was never reached in a scan run (max score 0.352) and two benign runs dipped under 90 % CALM; both reported as findings, nothing tuned. Not tested: a filtered capture, a faster or other scan type, more than 30 decisions, the domain-shift explanation.
+**Blockers:** none. Nothing pushed; `main` untouched.
+**Next session will:** optionally repeat with a capture filter that excludes ambient flows, a longer decision window and the T12 early-escalation rule enabled, as a separate task.
+
 ### [SOLO — post-submission T14: adaptive steering attacker on the real LSTM (fix 6a/6b)] — 2026-12-08 — dev
 
 **Session goal:** measure how much protection a realistic attacker that controls only its own attack-labelled flows can strip from the real LSTM on real RT-IoT2022 traffic, and what limits the damage (CALM column, ratchet, early_0.40), against the masked policies and the unmasked soft-reward baseline; evaluation only, report/deck/paper frozen, existing code untouched.
