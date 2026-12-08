@@ -8,8 +8,9 @@
 # Class mix: S3 20 %, S2 30 %, S1 30 %, S0 20 %.  JUDGMENT: the mix itself is a
 # judgment call (the random stream is 25 % per class); the mix sweep is fix 2c.
 # traffic_weight 1.0 for every tenant: JUDGMENT (a neutral choice, equal traffic).
-# pqc_capable: true for all. NOTE: pqc_capable is generated but not used by the
-# environment or the agents (verified 2026-12-08), so it has no effect.
+# pqc_capable: true for all. RESERVED, not used by the environment: every tenant is
+# treated as PQC-capable. The loader accepts `true` and raises a ValueError for `false`
+# ("pqc_capable: false is not supported yet"), so the field cannot silently mislead.
 #
 # basis.kind is `source` (a cited rule or standard) or `judgment` (the author's call).
 # The sources are retention rules used as a proxy for confidentiality lifetime; they

@@ -187,6 +187,13 @@ def load_tenant_profiles(path: str | Path) -> list[dict[str, Any]]:
     `traffic_weight`, `pqc_capable`, `services` and `basis`. Ids must be
     exactly `tenant_0 .. tenant_{n-1}` (unique, each used once). Raises
     `ValueError` on any malformed content.
+
+    `pqc_capable` is **reserved, not used by the environment; every tenant is
+    treated as PQC-capable.** It is parsed (default `True`), must be a bool,
+    and is carried onto the tenant node and the request, but no masking,
+    cost or reward rule reads it. Because of that, `pqc_capable: false` is
+    rejected with a `ValueError` ("pqc_capable: false is not supported yet")
+    rather than being accepted and silently having no effect.
     """
     p = Path(path)
     if not p.is_absolute():
@@ -229,6 +236,11 @@ def load_tenant_profiles(path: str | Path) -> list[dict[str, Any]]:
         pqc_capable = entry.get("pqc_capable", True)
         if not isinstance(pqc_capable, bool):
             raise ValueError(f"tenant profile file {p}: {tenant_id}: pqc_capable must be a bool, got {pqc_capable!r}")
+        if pqc_capable is False:
+            raise ValueError(
+                f"tenant profile file {p}: {tenant_id}: pqc_capable: false is not supported yet "
+                "(the field is reserved; the environment treats every tenant as PQC-capable)"
+            )
 
         profiles.append(
             {

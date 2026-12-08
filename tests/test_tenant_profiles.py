@@ -219,6 +219,21 @@ def test_invalid_weight_rejected(tmp_path, weight):
         load_tenant_profiles(path)
 
 
+def test_pqc_capable_true_loads_unchanged(tmp_path):
+    # `pqc_capable` is reserved (T16): `true` for every tenant loads exactly as before.
+    path = _write_profiles(tmp_path, lambda d: None)
+    profiles = load_tenant_profiles(path)
+    assert len(profiles) == 10
+    assert all(p["pqc_capable"] is True for p in profiles)
+    assert profiles == load_tenant_profiles(PROFILES)
+
+
+def test_pqc_capable_false_rejected(tmp_path):
+    path = _write_profiles(tmp_path, lambda d: d["tenants"][3].__setitem__("pqc_capable", False))
+    with pytest.raises(ValueError, match="pqc_capable: false is not supported yet"):
+        load_tenant_profiles(path)
+
+
 def test_empty_profile_file_rejected(tmp_path):
     path = _write_profiles(tmp_path, lambda d: d.__setitem__("tenants", []))
     with pytest.raises(ValueError):
