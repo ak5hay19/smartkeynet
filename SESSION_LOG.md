@@ -46,6 +46,21 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission option D: real threat transitions in S1/S3] — 2026-12-08 — post-submission/real-threat-transition
+
+**Session goal:** let S1/S3 reach real threat levels by starting the real-data replay just before the benign→attack boundary (B = 2,496 of 24,640 rows), and measure posture, detection lag, floors, cost and under-protected traffic; evaluation only, report/deck/paper frozen.
+**What got done:**
+- Step 0/1: `main` = `203b785`, `post-submission/floor-table-comparison` = `1bda40f`, tree clean, 26 checkpoint hashes matched `docs/checkpoints_sha256.txt`; created `post-submission/real-threat-transition` from the latter.
+- Step 2 facts: B = 2,496, stream 24,640 (benign then attack); replay advances one row per internal tick, not per decision (257-288 rows per 250 decisions), so the row and label per decision are read from the provider's `_replay_pos` inside `act()`; warm start uses the 64 preceding rows (benign for the transitions); the DQN checkpoints were trained on one continuous 75,000-step episode over the 89.9 %-attack stream, so attack traffic is in-distribution; `run_scenario` does not expose the delivered tier, so the recorder recomputes it with the harness's `_delivered_tier`.
+- New: `experiments/post_submission_real_transition.py` (imports T6's recorder, posture rule, Part A aggregation, metrics, DQN loading, hashing; committed `67c640a`), `docs/post_submission_real_transition.md`, `docs/post_submission_real_transition_results.json`.
+- Commands: `python -m experiments.post_submission_floor_table_comparison --gate-only` (all MATCH, 16.1 s), `python -m experiments.post_submission_real_transition --gate-only` (all MATCH, 15.6 s, estimated ~156 s), `python -m experiments.post_submission_real_transition` (152.2 s, exit 0), explicit-path `git add` / `git commit` (no push). Note and logs generated from the results JSON.
+**Results:** HIGH reached 2.88 / 2.88 / 3.00 decisions after the first attack-labelled decision (t50/t125/t200); ELEVATED reached before any attack-labelled row in 21/24 (t50) and 24/24 (t125, t200) episodes (benign-tail transient, latched by the ratchet); DQN under-protected 0.84 / 1.00 / 2.67 % of attack decisions, 0 in steady attack; DQN cost ratio to baseline S1 x0.453-x0.883, S3 x0.866-x0.938; Reuse-first still cheaper than the DQN everywhere (S1 gap 1.003-1.971x, S3 1.797-1.961x, from 2.28x / 2.13x); `mosca` changes costs now that (S2, HIGH) is visited. `floor_violations` = 0 and `policy_floor` == table cell in all 140 evaluations.
+**What's working:** the baseline setting reproduces the published S1/S3 numbers to 2 decimals; the row/label rule is derived from code and checked per episode (start/end rows in the JSON).
+**What's broken / incomplete:** the label -> posture mapping (attack = HIGH) is an assumption; RT-IoT2022 is one testbed and the benign/attack spans are spliced from different parts of the capture; why benign rows near the end of the benign span score above 0.25 was not investigated; no recovery from attack (no attack→benign transition in the stream); DQN numbers under `mosca` use checkpoints trained under `report`.
+**Blockers:** none. Nothing pushed.
+**Next session will:** the author decides what the real-transition result changes in the write-up (detection lag, early ELEVATED latch, DQN vs Reuse-first gap); whether to investigate the benign-tail transient is open.
+**Hard Rules check:** no training; no checkpoint written (hashes re-checked); no other experiment or render script run besides the two `--gate-only` gates; only the allowed files created or changed; `checkpoints/`, `*.pt`, `data/raw/`, `*.csv`, `scratchpad/`, `.claude/` not staged; `PROJECT_BRIEF.md` and `capstone_docs` frozen files untouched.
+
 ### [SOLO — post-submission fix 1b (A+B): threat-level coverage and floor-table comparison] — 2026-12-08 — post-submission/floor-table-comparison
 
 **Session goal:** (A) record which threat levels and floor-table cells S1, S2 and S3 actually reach; (B) evaluate the same policies under four floor tables (`report`, `mosca`, `mosca_y0`, `mosca_z_plus5`); evaluation only, report/deck/paper frozen.
