@@ -46,6 +46,19 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T14: adaptive steering attacker on the real LSTM (fix 6a/6b)] — 2026-12-08 — dev
+
+**Session goal:** measure how much protection a realistic attacker that controls only its own attack-labelled flows can strip from the real LSTM on real RT-IoT2022 traffic, and what limits the damage (CALM column, ratchet, early_0.40), against the masked policies and the unmasked soft-reward baseline; evaluation only, report/deck/paper frozen, existing code untouched.
+**What got done:**
+- Step 0/1: on `dev`, HEAD `3b57b84`, `main` `203b785`, tree clean. Read attack/*, harness attack mode, the published S5 sweep and note, LSTM provider (window 64, scaler on the 26 continuous columns per row, score = sigmoid(logit)), replay provider (one row per tick, warm start), T7 `SettingFactory` (takes any (n, 39) array, so a shaped array needs no code change), T12 `posture_rule`, T13 exogeneity notes. Controllable features: 16 of 39 (judgement). Ceiling: classes S0/S1/S2 (CALM < HIGH), 80.0 % of attack-labelled decisions at seed 900 in `steady_attack`.
+- Step 2: `attack/adaptive_attacks.py` (none / blend / cover / minchange / pgd, scoring path = the provider's own, checked to 1e-6 on 50 random windows); `tests/test_adaptive_attacks.py` 20 tests (identity, only attack rows and controllable features, causality, observed range, minchange below tau - 0.02, scorer = provider, LSTM weights and checkpoint hash unchanged after pgd, cover labels), all pass.
+- Step 3-6: `experiments/post_submission_adaptive_attack.py`; gate all MATCH (96.2 s: published 10/10, T12 `published` and `high_0.40` 32/32, `none` stream identical); `--time-one` estimate 28.5 min > 25 -> `--quick` (drops transition_t125 and pgd eps 0.25): 871 s, 296 cells; shaping 2-6 s per stream, policy cost 13.6 s per attacker-defence-scenario-setting set.
+- Step 7/8: `docs/post_submission_adaptive_attack.md`; full suite **1092 passed, 1 xfailed in 75.31s**; T9, T11 and T13 `--gate-only` MATCH (hashes verified).
+**What's working:** all stop checks silent; masked policies never exceed the ceiling (max 100 %) and never go below the shown floor; reuse-first and always-PQC saw identical posture sequences in 8/8 episodes of every combination; S1 and S3 detector results identical.
+**What's broken / incomplete:** nothing broken. Quick mode means no `transition_t125` and no pgd eps 0.25, so the ratchet-before-attack case and the early rule's lag trade-off against an adaptive attacker are not measured. The greedy minchange attacker failed on 488 of the consumed rows at tau 0.75 (the attack span changes type); a planning attacker was not tried. The results JSON records `working_tree_clean: false` (new script untracked at run time).
+**Blockers:** none. Nothing pushed; `main` untouched.
+**Next session will:** optionally run the full (non-quick) sweep including `transition_t125` and eps 0.25 as its own task; a held-out threshold split for `early_0.40`, a look-ahead attacker and defence-side retraining against these attackers would be separate tasks.
+
 ### [SOLO — post-submission T13: hindsight oracle (fix 4a)] — 2026-12-08 — dev
 
 **Session goal:** measure every policy against the best possible safe plan for each evaluation episode (per-session exact DP with perfect foresight, replay-verified), so "reuse-first is good" has an absolute reference; evaluation only, report/deck/paper frozen.
