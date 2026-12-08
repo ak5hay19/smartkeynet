@@ -12,6 +12,7 @@ this module must never accept a signal path that could lower one.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -529,3 +530,133 @@ def compute_mask(
             legal = False
         mask[action] = legal
     return mask
+
+
+# ---------------------------------------------------------------------------
+# Optional posture rule (post-submission fix 6c, 2026-12-08).
+#
+# Single place that turns a threat forecast into an instantaneous
+# `ThreatPosture`. With no `posture_rule` config the published behaviour is
+# kept exactly: `argmax(posture_probs)` (= nearest of the anchors 0, 0.5, 1;
+# boundaries 0.25 / 0.75). With a rule configured, the posture comes from
+# explicit thresholds on `threat_score` plus an optional rise trigger. The
+# sticky ratchet (`PolicyTable.ratchet_up`) is applied by the caller exactly as
+# before; this class never lowers anything and never touches the floor table.
+# ---------------------------------------------------------------------------
+
+_POSTURE_RULE_KEYS = frozenset({"elevated_threshold", "high_threshold", "rise_trigger"})
+_RISE_TRIGGER_KEYS = frozenset({"min_score", "delta", "lookback", "escalate_to"})
+_ESCALATE_TO = {"ELEVATED": ThreatPosture.ELEVATED, "HIGH": ThreatPosture.HIGH}
+
+
+def _finite_number(value: Any, name: str) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float, np.integer, np.floating)) or not math.isfinite(float(value)):
+        raise ValueError(f"posture_rule: {name} must be a finite number, got {value!r}")
+    return float(value)
+
+
+class PostureRule:
+    """Maps one threat forecast to an instantaneous `ThreatPosture`.
+
+    `config=None` (key absent) -> `argmax(posture_probs)`, byte-for-byte the pre-existing behaviour.
+
+    `config` set (the `posture_rule` mapping):
+        elevated_threshold, high_threshold  -- required, 0 <= elevated <= high <= 1.
+            score >= high -> HIGH; else score >= elevated -> ELEVATED; else CALM.
+        rise_trigger (optional; None/absent disables it):
+            min_score, delta (> 0), lookback (int >= 1), escalate_to (ELEVATED | HIGH).
+            Fires when score >= min_score and score - (score `lookback` decisions earlier) >= delta
+            (needs at least `lookback` earlier decisions). When it fires the posture is raised to
+            `escalate_to` if that is higher than the threshold posture; it never lowers it.
+
+    The rise trigger keeps a per-episode score history, one entry per call; `reset()` clears it (the
+    environment calls it in `reset()`). Unknown keys and bad values raise `ValueError`.
+    """
+
+    def __init__(self, config: dict[str, Any] | None = None) -> None:
+        self._enabled = config is not None
+        self._elevated = 0.0
+        self._high = 0.0
+        self._rise: dict[str, Any] | None = None
+        self._history: list[float] = []
+        self._config = None if config is None else _validated_posture_rule(config)
+        if self._config is not None:
+            self._elevated = self._config["elevated_threshold"]
+            self._high = self._config["high_threshold"]
+            self._rise = self._config["rise_trigger"]
+
+    @property
+    def config(self) -> dict[str, Any] | None:
+        """The validated, normalised configuration (None when the rule is disabled)."""
+        return self._config
+
+    def reset(self) -> None:
+        self._history = []
+
+    def posture(self, threat_score: float, posture_probs: Any) -> ThreatPosture:
+        if not self._enabled:
+            return ThreatPosture(int(np.argmax(posture_probs)))
+        score = float(threat_score)
+        if score >= self._high:
+            result = ThreatPosture.HIGH
+        elif score >= self._elevated:
+            result = ThreatPosture.ELEVATED
+        else:
+            result = ThreatPosture.CALM
+        rise = self._rise
+        if rise is not None:
+            history = self._history
+            lookback = rise["lookback"]
+            if len(history) >= lookback and score >= rise["min_score"] and score - history[-lookback] >= rise["delta"]:
+                result = ThreatPosture(max(int(result), int(rise["escalate_to"])))
+            history.append(score)
+        return result
+
+
+def _validated_posture_rule(config: Any) -> dict[str, Any]:
+    if not isinstance(config, dict):
+        raise ValueError(f"posture_rule must be a mapping, got {type(config).__name__}")
+    unknown = set(config) - _POSTURE_RULE_KEYS
+    if unknown:
+        raise ValueError(f"posture_rule: unknown keys {sorted(unknown)}; allowed: {sorted(_POSTURE_RULE_KEYS)}")
+    for required in ("elevated_threshold", "high_threshold"):
+        if required not in config:
+            raise ValueError(f"posture_rule: missing required key {required!r}")
+    elevated = _finite_number(config["elevated_threshold"], "elevated_threshold")
+    high = _finite_number(config["high_threshold"], "high_threshold")
+    if not (0.0 <= elevated <= high <= 1.0):
+        raise ValueError(
+            f"posture_rule: need 0 <= elevated_threshold <= high_threshold <= 1, got {elevated} and {high}"
+        )
+    rise_raw = config.get("rise_trigger")
+    rise: dict[str, Any] | None = None
+    if rise_raw is not None:
+        if not isinstance(rise_raw, dict):
+            raise ValueError(f"posture_rule.rise_trigger must be a mapping, got {type(rise_raw).__name__}")
+        unknown = set(rise_raw) - _RISE_TRIGGER_KEYS
+        if unknown:
+            raise ValueError(
+                f"posture_rule.rise_trigger: unknown keys {sorted(unknown)}; allowed: {sorted(_RISE_TRIGGER_KEYS)}"
+            )
+        for required in sorted(_RISE_TRIGGER_KEYS):
+            if required not in rise_raw:
+                raise ValueError(f"posture_rule.rise_trigger: missing required key {required!r}")
+        min_score = _finite_number(rise_raw["min_score"], "rise_trigger.min_score")
+        if not 0.0 <= min_score <= 1.0:
+            raise ValueError(f"posture_rule.rise_trigger.min_score must be in [0, 1], got {min_score}")
+        delta = _finite_number(rise_raw["delta"], "rise_trigger.delta")
+        if not delta > 0.0:
+            raise ValueError(f"posture_rule.rise_trigger.delta must be > 0, got {delta}")
+        lookback = rise_raw["lookback"]
+        if isinstance(lookback, bool) or not isinstance(lookback, (int, np.integer)) or int(lookback) < 1:
+            raise ValueError(f"posture_rule.rise_trigger.lookback must be an int >= 1, got {lookback!r}")
+        escalate_to = rise_raw["escalate_to"]
+        if not isinstance(escalate_to, str) or escalate_to not in _ESCALATE_TO:
+            raise ValueError(f"posture_rule.rise_trigger.escalate_to must be one of {sorted(_ESCALATE_TO)}, got {escalate_to!r}")
+        rise = {
+            "min_score": min_score,
+            "delta": delta,
+            "lookback": int(lookback),
+            "escalate_to": _ESCALATE_TO[escalate_to],
+        }
+    return {"elevated_threshold": elevated, "high_threshold": high, "rise_trigger": rise}

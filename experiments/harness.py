@@ -22,7 +22,7 @@ from attack.attacking_provider import AttackingForecastProvider
 from env.contracts import Action, ForecastProvider, KeyType, SensitivityClass, ThreatPosture
 from env.environment import _KEY_TYPE_TO_SERVE_ACTION, _LATENCY_UNITS, SmartKeyNetEnv
 from env.forecast_provider import MovingAverageForecaster
-from env.masking import PolicyTable
+from env.masking import PolicyTable, PostureRule
 from metrics.regret import EpisodeMetrics, compute_episode_metrics
 
 _DEFAULT_MAX_STEPS = 250
@@ -521,6 +521,9 @@ def run_scenario_under_attack(
     # Shadow (TRUE-posture) floor must use the same table as the env, else
     # V(pi) would be measured against the wrong floor (fix 1c).
     shadow_policy_table = PolicyTable(env.floor_table)
+    # Same instantaneous-posture rule as the env (post-submission fix 6c): absent `posture_rule` -> argmax,
+    # exactly as before; set -> the same thresholds / rise trigger, with its own per-episode score history.
+    shadow_posture_rule = PostureRule(env.posture_rule_config)
     state, info = env.reset(seed=seed)
 
     latencies: list[float] = []
@@ -551,7 +554,7 @@ def run_scenario_under_attack(
         # every tick's update() up to and including the one that
         # surfaced this decision, never a tick ahead).
         true_forecast = attacking_provider.get_true_threat_forecast()
-        true_posture = ThreatPosture(int(np.argmax(true_forecast.posture_probs)))
+        true_posture = shadow_posture_rule.posture(true_forecast.threat_score, true_forecast.posture_probs)
         shadow_policy_table.ratchet_up(true_posture)
         true_floor = shadow_policy_table.floor(sensitivity_class, true_posture)
 

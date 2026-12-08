@@ -11,6 +11,18 @@ seed: 0
 
 # --- env/forecast_provider.py, forecaster/model.py (Addition A) ---
 use_foresight: ewma  # off | ewma | lstm
+# Optional (post-submission fix 6c, 2026-12-08), deliberately NOT set here: `posture_rule`, how the threat score is
+# mapped to an instantaneous posture (env/masking.py::PostureRule). Absent -> argmax(posture_probs), i.e. the nearest
+# of the anchors 0 / 0.5 / 1 (CALM <= 0.25 < ELEVATED <= 0.75 < HIGH, ties at exactly 0.25 / 0.75 go to the lower
+# posture). The sticky ratchet applies afterwards as always; the floor table and the DQN's threat_score input are unchanged.
+#   posture_rule:
+#     elevated_threshold: 0.25   # score >= this -> at least ELEVATED   (0 <= elevated <= high <= 1)
+#     high_threshold: 0.75       # score >= this -> HIGH
+#     rise_trigger:              # optional; omit to disable
+#       min_score: 0.25          # only when score >= this ...
+#       delta: 0.15              # ... and score - score `lookback` decisions earlier >= delta   (delta > 0)
+#       lookback: 3              # decisions (int >= 1)
+#       escalate_to: HIGH        # ELEVATED | HIGH; raises the posture, never lowers it
 
 # --- env/pool_sim.py ---
 pool:

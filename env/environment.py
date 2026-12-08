@@ -326,7 +326,7 @@ from env.contracts import (
 )
 from env.deferral_queue import DeferralQueue
 from env.forecast_provider import MovingAverageForecaster
-from env.masking import _PLACEHOLDER_FLOOR_TABLE, PolicyTable, compute_mask, load_floor_table
+from env.masking import _PLACEHOLDER_FLOOR_TABLE, PolicyTable, PostureRule, compute_mask, load_floor_table
 from env.pool_sim import PoolSim, SyntheticSKRQBERTrace
 from env.request_generator import (
     RequestGenerator,
@@ -542,6 +542,12 @@ class SmartKeyNetEnv(gym.Env):
             raise ValueError(
                 f"hybrid_mandatory_mode must be 'random' or 'from_floor', got {self._hybrid_mandatory_mode!r}"
             )
+        # Optional `posture_rule` (post-submission fix 6c, 2026-12-08): absent/None -> the published
+        # `argmax(posture_probs)` path, untouched. Set -> thresholds on `threat_score` plus an optional
+        # rise trigger (see `env.masking.PostureRule`); validated once here. Only the instantaneous posture
+        # changes -- the ratchet, floor table and the DQN's `threat_score` input are unchanged.
+        self._posture_rule_config = config.get("posture_rule")
+        self._posture_rule = PostureRule(self._posture_rule_config)
         self._seed = config.get("seed")
         self._max_steps = config.get("max_steps")
         self._load_spike_cfg = self._build_load_spike_cfg(config.get("load_spike"))
@@ -649,6 +655,12 @@ class SmartKeyNetEnv(gym.Env):
         self._current_mask: ActionMask | None = None
 
     @property
+    def posture_rule_config(self) -> dict[str, Any] | None:
+        """The raw `posture_rule` mapping from the config (None when absent). The harness's attack-mode
+        shadow posture builds its own `PostureRule` from it so the true-posture floor stays consistent."""
+        return self._posture_rule_config
+
+    @property
     def floor_table(self) -> dict[tuple[SensitivityClass, ThreatPosture], Action]:
         """The active floor table: the configured YAML table, or the
         built-in `_PLACEHOLDER_FLOOR_TABLE` when `floor_table_path` is unset.
@@ -683,6 +695,7 @@ class SmartKeyNetEnv(gym.Env):
         self._last_pool_state = self._pool_sim.reset()
         self._deferral_queue = DeferralQueue()
         self._policy_table = PolicyTable(self._floor_table)  # fresh every episode -- sticky ratchet must not carry over
+        self._posture_rule.reset()  # rise-trigger score history is per episode
         self._forecaster = (
             self._forecast_provider_factory(episode_seed)
             if self._forecast_provider_factory is not None
@@ -1022,7 +1035,7 @@ class SmartKeyNetEnv(gym.Env):
             pool_level_hat = list(pool_forecast.pool_level_hat)
             skr_mean_hat = list(pool_forecast.skr_mean_hat)
             hybrid_demand_hat = list(pool_forecast.hybrid_demand_hat)
-            current_posture = ThreatPosture(int(np.argmax(threat_forecast.posture_probs)))
+            current_posture = self._posture_rule.posture(threat_score, threat_forecast.posture_probs)
 
         # design decision 7: exercise the sticky ratchet every decision
         self._policy_table.ratchet_up(current_posture)
