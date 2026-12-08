@@ -46,6 +46,22 @@
 
 ## Sessions (newest first)
 
+### [SOLO — post-submission T16: small cleanups after T1-T15] — 2026-12-08 — dev
+
+**Session goal:** close six loose ends from T5-T15 (re-analyse the saved T15 captures, record the (S2,HIGH) decision, make `pqc_capable` explicit, wire the dashboards to the active floor table / posture rule, check the benign-window scores, test the oracle's pool-coupled path); no training, no new capture, defaults unchanged.
+**What got done:**
+- Item 0: `experiments/post_submission_live_lab_reanalysis.py` + `docs/post_submission_live_lab_reanalysis.md` / `_results.json` (commit `b09c1e5`). All 12 pcaps SHA-256 verified; `run_pcap_upload_demo` unchanged with all flows; a recording wrapper reads the ratchet and the applied floor from the live env. Ratchet held the floor after ELEVATED (display misleading); HIGH never reached (scan score max 0.412); with port-1042 packets removed all benign runs are 100 % CALM. Last two decisions of each run wrap the replay (noted).
+- Item 1 (`2e95a97`): decision to keep SERVE_HYBRID at (S2, HIGH) written in `configs/floor_tables/README.md` and as an addendum in `docs/post_submission_mosca_floor_table.md`.
+- Item 2 (`c305bb0`): `load_tenant_profiles` rejects `pqc_capable: false`; field documented as reserved in the loader docstring, the YAML header and the README; 2 tests.
+- Item 3 (`172971f`): `env/environment.py` (`last_posture`, `last_floor_posture`) and `env/masking.py` (`PolicyTable.ratcheted_posture`) gained read-only, display-only attributes; `dashboard/explain.py`, `render_explain.py`, `upload_demo.py`, `render_upload.py`, `render_migration_wave*.py`, `render_national_backbone.py`, `render_living_system_demo.py` read the env's table / posture and show a "floor set at" label only when it differs; `tests/test_dashboard_wiring.py` (17), `tests/t16_wiring_capture.py`, `tests/golden/t16_dashboard_wiring_golden.json` (golden from `c305bb0` via `git archive`).
+- Item 4 (`25927ff`): `experiments/post_submission_benign_score_check.py`, `docs/post_submission_benign_score_check.md` / `_results.json`; verdict (interpretation): genuine sparse benign false positives, not a splice artifact.
+- Item 5 (`86189a9`): one test in `tests/test_oracle.py` forcing the pool-coupled path; no bug exposed. The marking lives in `experiments/post_submission_oracle_gap.py::run_oracle_episode`, not in `oracle.py`.
+- Item 6: suite **1126 passed, 1 xfailed (80.0 s)**; T9 / T11 / T13 / T14 `--gate-only` MATCH; checkpoint hashes (26) unchanged; T15 results JSON identical to `07246b5`; `dashboard/samples` untouched; `main` at `203b785`.
+**What's working:** every default output is unchanged (golden digests), the dashboards now follow `floor_table_path` and `posture_rule`, and the ratchet is visible next to the floor.
+**What's broken / incomplete:** not wired: `render_posture_validation_demo.py`, the posture comparison inside `attribute_floor_change`, and the `final_text` wording ("at <class> + <instantaneous posture>"). Saved dashboard panels were not re-rendered. The pre-registered T15 verdicts (E1, E2 FAIL) are unchanged. `experiments/post_submission_tenant_profiles.py:166` still uses argmax (frozen results script).
+**Blockers:** none. Nothing pushed; `main` untouched.
+**Next session will:** optionally re-render the saved panels that would show the new label (a separate, explicit task), and decide whether the viva runbook should mention the ratchet display.
+
 ### [SOLO — post-submission T15: live lab test, loopback benign vs local port scan (fix 5a)] — 2026-12-08 — dev
 
 **Session goal:** run the unchanged live pipeline (tshark loopback capture -> `run_pcap_upload_demo`) on live normal HTTP traffic and on the same traffic plus a connect scan of 127.0.0.1, against four pre-registered expectations; measurement and viva runbook only, report/deck/paper frozen, existing code untouched.
